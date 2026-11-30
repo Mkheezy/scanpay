@@ -35,7 +35,7 @@ test("restaurant setup and guest lost-response retry use the actual API without 
   let loseResponse = false;
   async function page(query = "") {
     const dom = new JSDOM(html, {
-      url: origin + "/app.html" + query,
+      url: origin + "/app" + query,
       runScripts: "outside-only",
       cookieJar: jar,
     });
@@ -111,6 +111,7 @@ test("restaurant setup and guest lost-response retry use the actual API without 
     submit(w, "#tableForm", { label: "12" });
     await until(() => !!w.document.querySelector(".table-card a"));
     const url = w.document.querySelector(".table-card a").href;
+    assert.equal(new URL(url).pathname, "/app");
     const code = new URL(url).search;
     let g = await page(code);
     g.document.querySelector("[data-add]").click();

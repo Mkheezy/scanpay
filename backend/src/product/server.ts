@@ -22,7 +22,7 @@ const app = createProductApp(new Product(db), {
 });
 const server = app.listen(port, host, () =>
   console.log(
-    `Kelzi product: ${origin}/app.html\nOrdering persists in ${db.kind}. Payments are collected at the venue.`,
+    `Kelzi product: ${origin}/app\nOrdering persists in ${db.kind}. Payments are collected at the venue.`,
   ),
 );
 for (const signal of ["SIGINT", "SIGTERM"])

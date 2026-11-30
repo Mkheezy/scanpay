@@ -139,7 +139,7 @@ export function createProductApp(
         "kelzi-table-" + table.label.replace(/[^a-z0-9]/gi, "-") + ".svg",
       )
       .send(
-        await QRCode.toString(config.origin + "/app.html?table=" + table.code, {
+        await QRCode.toString(config.origin + "/app?table=" + table.code, {
           type: "svg",
           margin: 3,
           errorCorrectionLevel: "M",
@@ -182,6 +182,18 @@ export function createProductApp(
   app.use("/product", (_req, res) =>
     res.status(404).json({ message: "Endpoint not found." }),
   );
+  app.get(["/app", "/app.html"], (req, res) => {
+    if (req.path !== "/app") {
+      const query = req.originalUrl.indexOf("?");
+      return res.redirect(
+        308,
+        "/app" + (query < 0 ? "" : req.originalUrl.slice(query)),
+      );
+    }
+    res.sendFile(
+      fileURLToPath(new URL("../../public/app.html", import.meta.url)),
+    );
+  });
   app.use(
     express.static(fileURLToPath(new URL("../../public", import.meta.url))),
   );

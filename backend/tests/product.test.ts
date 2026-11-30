@@ -86,6 +86,21 @@ async function api(
     headers: r.headers,
   };
 }
+test("clean app route serves the app and legacy QR URLs keep their table code", async () => {
+  const page = await fetch(origin + "/app?table=" + table.code);
+  assert.equal(page.status, 200);
+  assert.match(await page.text(), /product-app\.js/);
+  for (const path of ["/app.html", "/app/"]) {
+    const response = await fetch(origin + path + "?table=" + table.code, {
+      redirect: "manual",
+    });
+    assert.equal(response.status, 308);
+    assert.equal(response.headers.get("location"), "/app?table=" + table.code);
+  }
+  for (const asset of ["/app.css", "/product-app.js", "/assets/kelzi.svg"]) {
+    assert.equal((await fetch(origin + asset)).status, 200);
+  }
+});
 test("credentials are hashed, login works, logout revokes the session", async () => {
   const u = await one(db, "SELECT * FROM product_users WHERE id=$1", [
     owner.id,

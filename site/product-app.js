@@ -211,7 +211,7 @@ function renderWorkspace() {
     );
   }
   if (view === "tables") {
-    w.innerHTML = `<div class="toolbar"><h2>Your tables</h2><button id="addTable">Add table</button></div>${data.tables.length ? `<div class="table-grid">${data.tables.map((t) => `<article class="table-card panel"><h3>Table ${esc(t.label)}</h3><p class="muted small">One QR code. Your current menu.</p><div class="links"><a class="text-link" href="/app.html?table=${t.code}" target="_blank" rel="noopener">Open guest menu</a><a class="text-link" href="/api/product?route=${encodeURIComponent("/tables/" + t.id + "/qr")}">Download QR</a></div><button class="ghost" data-close-table="${t.id}">Start new visit</button></article>`).join("")}</div>` : '<div class="empty panel"><h3>Connect your first table.</h3><p>Create a table to generate its unique QR code. Print it and place it where guests can scan.</p></div>'}`;
+    w.innerHTML = `<div class="toolbar"><h2>Your tables</h2><button id="addTable">Add table</button></div>${data.tables.length ? `<div class="table-grid">${data.tables.map((t) => `<article class="table-card panel"><h3>Table ${esc(t.label)}</h3><p class="muted small">One QR code. Your current menu.</p><div class="links"><a class="text-link" href="/app?table=${t.code}" target="_blank" rel="noopener">Open guest menu</a><a class="text-link" href="/api/product?route=${encodeURIComponent("/tables/" + t.id + "/qr")}">Download QR</a></div><button class="ghost" data-close-table="${t.id}">Start new visit</button></article>`).join("")}</div>` : '<div class="empty panel"><h3>Connect your first table.</h3><p>Create a table to generate its unique QR code. Print it and place it where guests can scan.</p></div>'}`;
     $("#addTable").onclick = () => {
       openDialog(
         "Add a table",

@@ -1,6 +1,8 @@
 # Kelzi product — first ordering release
 
-The website explains Kelzi. The existing demo simulates the experience. The new application at `/app.html` saves restaurant accounts, menu items, table visits and guest orders in its own database tables. Its orders are not demo receipts or browser-only records.
+The app uses the clean `/app` address. Legacy `/app.html` and `/app/` links redirect to it while preserving table query parameters. Website sign-in links and newly generated table QR codes use `/app`.
+
+The website explains Kelzi. The existing demo simulates the experience. The new application at `/app` saves restaurant accounts, menu items, table visits and guest orders in its own database tables. Its orders are not demo receipts or browser-only records.
 
 ## Working scope
 
@@ -24,7 +26,7 @@ npm --prefix backend ci
 npm run product
 ```
 
-Open `http://127.0.0.1:4326/app.html`. Choose **Set up your restaurant**, create your own account, then add menu items and tables. Local onboarding does not require an invitation code. Default data lives in `backend/.data/kelzi-product` and persists across restarts. A test kitchen used for QA is stored separately under `backend/.data/kelzi-product-qa`; it is not provisioned for real accounts or deployed.
+Open `http://127.0.0.1:4326/app`. Choose **Set up your restaurant**, create your own account, then add menu items and tables. Local onboarding does not require an invitation code. Default data lives in `backend/.data/kelzi-product` and persists across restarts. A test kitchen used for QA is stored separately under `backend/.data/kelzi-product-qa`; it is not provisioned for real accounts or deployed.
 
 For a PostgreSQL instance, set `DATABASE_URL`. For remote use, run with HTTPS `APP_ORIGIN`, a PostgreSQL connection, and `NODE_ENV=production`. Localhost QR links are only reachable on the same computer; use a deployed HTTPS origin for guest phones.
 
@@ -62,4 +64,4 @@ The backend suite covers credentials, session expiry, tenant and guest isolation
 
 This is the first functional ordering release, not a claim of launch readiness. Outstanding work includes visual QA of the actual app (browser tooling was unavailable during implementation), Vercel deployment verification, email verification and password recovery, staff invitations and roles, production monitoring/backups/retention, custom menu photos, and payment-provider/POS integration and certification. Live cards, refunds, tips and split-payment collection remain disabled. The prior payment sandbox is separate and must not be represented as production settlement.
 
-Current validation (30 November 2026): 26 frontend tests and 39 backend/client integration tests pass locally, along with TypeScript checks and the static build. The 11 product API/service tests and the DOM client integration test also pass against hosted Neon PostgreSQL. Both branches' schemas initialize over pooled connections, and the running local app passes its health check using the pooled development connection. Hosted testing caught and fixed PostgreSQL's string timestamp handling in the order-time display. Visual app QA and Vercel deployment verification remain outstanding.
+Current validation (30 November 2026): 26 frontend tests and 40 backend/client integration tests pass locally, along with TypeScript checks and the static build. The 11 product API/service tests and the DOM client integration test also pass against hosted Neon PostgreSQL. Both branches' schemas initialize over pooled connections, and the running local app passes its health check using the pooled development connection. Hosted testing caught and fixed PostgreSQL's string timestamp handling in the order-time display. Visual app QA and Vercel deployment verification remain outstanding.

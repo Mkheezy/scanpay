@@ -28,6 +28,16 @@
   ],
   "redirects": [
     {
+      "source": "/app.html",
+      "destination": "/app",
+      "permanent": true
+    },
+    {
+      "source": "/app/",
+      "destination": "/app",
+      "permanent": true
+    },
+    {
       "source": "/design-reference.html",
       "destination": "/",
       "permanent": false
@@ -43,5 +53,11 @@
       "includeFiles": "backend/src/product/schema.sql",
       "maxDuration": 30
     }
-  }
+  },
+  "rewrites": [
+    {
+      "source": "/app",
+      "destination": "/app.html"
+    }
+  ]
 }

@@ -86,7 +86,10 @@ test("all four pages have unique IDs and working local resources and routes", ()
         assert(ids.includes(ref.slice(1)), `${file}: ${ref}`);
       else if (!/^(https?:|mailto:)/.test(ref)) {
         const [path, anchor] = ref.split("#");
-        const target = resolve(root, path.replace(/^\//, ""));
+        const target = resolve(
+          root,
+          path === "/app" ? "app.html" : path.replace(/^\//, ""),
+        );
         assert(existsSync(target), `${file}: ${ref}`);
         if (anchor)
           assert(

@@ -34,6 +34,13 @@ test("deployment includes the public website and demo without design-spec copy",
   const out = pathToFileURL(dir + "/");
   try {
     await buildDemo(out);
+    const config = JSON.parse(
+      await readFile(new URL("../vercel.json", import.meta.url), "utf8"),
+    );
+    const routeAsset = (file) =>
+      config.rewrites
+        ?.find((entry) => entry.source === "/" + file)
+        ?.destination.replace(/^\//, "") || file;
     assert.deepEqual(await filesAt(out), [...DEMO_ASSETS].sort());
     const html = await readFile(new URL("index.html", out), "utf8");
     const script = await readFile(new URL("master.js", out), "utf8");
@@ -44,7 +51,10 @@ test("deployment includes the public website and demo without design-spec copy",
       /Active Mode:|Integer Cents|Canvas #|Pay CTAs|SCSS viewer/i,
     );
     for (const [, file] of html.matchAll(/(?:href|src)="\/([^"?#]+)"/g)) {
-      assert.ok(DEMO_ASSETS.includes(file), `Unshipped asset: ${file}`);
+      assert.ok(
+        DEMO_ASSETS.includes(routeAsset(file)),
+        `Unshipped asset: ${file}`,
+      );
     }
     for (const page of [
       "index.html",
@@ -60,7 +70,7 @@ test("deployment includes the public website and demo without design-spec copy",
       )) {
         if (!file) continue;
         assert.ok(
-          DEMO_ASSETS.includes(file),
+          DEMO_ASSETS.includes(routeAsset(file)),
           `Broken local link on ${page}: ${file}`,
         );
         if (anchor && file.endsWith(".html")) {
@@ -72,9 +82,6 @@ test("deployment includes the public website and demo without design-spec copy",
         }
       }
     }
-    const config = JSON.parse(
-      await readFile(new URL("../vercel.json", import.meta.url), "utf8"),
-    );
     for (const source of ["/design-reference.html", "/demo-info.html"]) {
       assert.equal(
         config.redirects.find((entry) => entry.source === source)?.destination,
