@@ -1,0 +1,274 @@
+<!doctype html>
+<html lang="en-ZA">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#F2F4F8" />
+    <title>The opportunity — Kelzi by Groundwork</title>
+    <meta
+      name="description"
+      content="Kelzi connects the table, the order and the moment. Explore the guest experience and restaurant pilot vision."
+    />
+    <link rel="icon" href="assets/kelzi.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="site.css" />
+    <script type="module" src="site.js"></script>
+    <link rel="canonical" href="https://www.kelzi.co.za/opportunity.html" />
+  </head>
+  <body data-page="opportunity.html">
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="nav glass">
+      <a href="index.html" class="brand" aria-label="Kelzi home"
+        ><img src="assets/kelzi.svg" width="30" height="32" alt="" /><span
+          >Kelzi<small>by Groundwork</small></span
+        ></a
+      ><span class="nav-location">The opportunity</span>
+      <div class="nav-actions">
+        <a class="button compact" href="experience.html">Experience Kelzi</a
+        ><button
+          class="icon-button"
+          id="menuOpen"
+          aria-label="Open navigation"
+          aria-haspopup="dialog"
+          aria-expanded="false"
+          aria-controls="navDialog"
+        >
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.5"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M4 8h16M4 16h16" />
+          </svg>
+        </button>
+      </div>
+    </header>
+    <dialog id="navDialog" class="nav-dialog glass" aria-labelledby="navTitle">
+      <div class="dialog-head">
+        <span id="navTitle">Explore Kelzi</span
+        ><button
+          class="icon-button"
+          id="menuClose"
+          aria-label="Close navigation"
+        >
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.5"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="m6 6 12 12M18 6 6 18" />
+          </svg>
+        </button>
+      </div>
+      <nav>
+        <a href="index.html"
+          ><span>The product</span><small>Meet Kelzi</small></a
+        ><a href="experience.html"
+          ><span>Guest experience</span><small>Try the journey</small></a
+        ><a href="restaurants.html"
+          ><span>For restaurants</span><small>Run a service</small></a
+        ><a href="opportunity.html" aria-current="page"
+          ><span>The opportunity</span><small>Explore the vision</small></a
+        >
+      </nav>
+      <a class="quiet-link" href="/presentation.html#experience"
+        >Open the full ordering demo</a
+      >
+    </dialog>
+    <main id="main">
+      <section class="page-intro wrap opportunity-intro">
+        <span class="eyebrow entrance">The next chapter, by Groundwork</span>
+        <h1 class="entrance">
+          Better moments.<br /><span class="silver-type"
+            >A bigger possibility.</span
+          >
+        </h1>
+        <p class="lede entrance" style="--delay: 120ms">
+          An experience guests can understand.<br />A service restaurants can
+          test. A thesis worth proving.
+        </p>
+        <span class="sample-tag">Pilot-stage product</span>
+      </section>
+      <section class="thesis-section connection-section">
+        <div class="wrap thesis-layout">
+          <span class="large-mark" aria-hidden="true"
+            ><img src="assets/kelzi.svg" alt=""
+          /></span>
+          <div>
+            <span class="eyebrow">Our thesis</span>
+            <h2>The opportunity<br />is in the handover.</h2>
+            <p>
+              Menus, orders, kitchen tickets and payments often live in separate
+              moments. Kelzi aims to connect them into a clearer journey for
+              guests and teams.
+            </p>
+            <p>
+              We’re starting with a focused restaurant pilot: demonstrate the
+              experience, confirm the integrations, and measure whether it makes
+              service better.
+            </p>
+          </div>
+        </div>
+      </section>
+      <section class="wrap scenario-section reveal">
+        <div class="section-title">
+          <span class="eyebrow">Explore a scenario</span>
+          <h2>Small improvements.<br />Across a whole service.</h2>
+          <p>
+            What could fewer manual handovers mean? Change these assumptions to
+            explore the scale. This is a planning illustration, not a measured
+            result or financial forecast.
+          </p>
+        </div>
+        <div class="scenario-grid">
+          <form class="scenario-controls">
+            <label for="covers"
+              >Guests per day <output id="coversValue">120</output></label
+            ><input
+              id="covers"
+              type="range"
+              min="20"
+              max="400"
+              value="120"
+              step="10"
+            /><label for="adoption"
+              >Share using Kelzi <output id="adoptionValue">40%</output></label
+            ><input
+              id="adoption"
+              type="range"
+              min="10"
+              max="100"
+              value="40"
+              step="5"
+            /><label for="minutes"
+              >Minutes saved per participating guest
+              <output id="minutesValue">2 min</output></label
+            ><input
+              id="minutes"
+              type="range"
+              min="0.5"
+              max="5"
+              value="2"
+              step="0.5"
+            />
+            <p class="small muted">
+              Assumes 26 trading days per month. Time released is not
+              automatically a staffing saving or additional revenue.
+            </p>
+          </form>
+          <div class="scenario-result glass">
+            <span class="eyebrow">Illustrative monthly time released</span
+            ><strong class="scenario-number" id="hoursResult"
+              >41.6 <small>hours</small></strong
+            >
+            <div class="time-bars" aria-hidden="true">
+              <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i
+              ><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i
+              ><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+            </div>
+            <div class="scenario-line">
+              <span>Participating guests / day</span
+              ><strong id="guestsResult">48</strong>
+            </div>
+            <div class="scenario-line">
+              <span>Minutes released / day</span
+              ><strong id="minutesResult">96</strong>
+            </div>
+            <p class="small muted">
+              Formula: guests × participation × minutes × 26 ÷ 60.
+            </p>
+          </div>
+        </div>
+      </section>
+      <section class="wrap evidence-section reveal">
+        <div>
+          <span class="eyebrow">A clear line between now and next</span>
+          <h2>Build the case.<br />Then earn the scale.</h2>
+        </div>
+        <div class="evidence-list">
+          <article>
+            <span>Today</span>
+            <h3>A demonstrable product journey</h3>
+            <p>
+              Guest ordering, bill splitting, simulated payments and a
+              restaurant ticket flow are available to explore.
+            </p>
+          </article>
+          <article>
+            <span>Before a live pilot</span>
+            <h3>Operational and payment readiness</h3>
+            <p>
+              Confirm venue integrations, provider onboarding, reconciliation,
+              support and privacy requirements.
+            </p>
+          </article>
+          <article>
+            <span>What a pilot should prove</span>
+            <h3>Outcomes that matter</h3>
+            <p>
+              Guest completion rate, order accuracy, time to settle, team
+              workload and restaurant willingness to continue.
+            </p>
+          </article>
+          <article>
+            <span>The partnership conversation</span>
+            <h3>Help shape the first deployments</h3>
+            <p>
+              We’re seeking aligned restaurant and funding conversations. Pilot
+              scope, commercial terms and funding needs are discussed directly.
+            </p>
+          </article>
+        </div>
+      </section>
+      <section class="closing wrap reveal">
+        <div class="closing-mark" aria-hidden="true">
+          <img src="assets/kelzi.svg" alt="" />
+        </div>
+        <div>
+          <span class="eyebrow">Let’s build what comes next</span>
+          <h2>Help shape the<br />next chapter.</h2>
+          <a
+            class="button"
+            href="mailto:Jabulani@groundworktech.co.za?subject=Kelzi%20enquiry"
+            >Start a partner conversation</a
+          >
+        </div>
+      </section>
+    </main>
+    <footer class="footer wrap">
+      <div class="footer-top">
+        <a class="brand" href="index.html" aria-label="Kelzi home"
+          ><img src="assets/kelzi.svg" width="30" height="32" alt="" /><span
+            >Kelzi<small>by Groundwork</small></span
+          ></a
+        >
+        <p>Made for the moment.<br />Built by Groundwork.</p>
+      </div>
+      <nav aria-label="Footer">
+        <a href="index.html">The product</a
+        ><a href="experience.html">Guest experience</a
+        ><a href="restaurants.html">For restaurants</a
+        ><a href="opportunity.html">The opportunity</a
+        ><a href="privacy.html">Privacy</a
+        ><a href="mailto:Jabulani@groundworktech.co.za">Contact</a
+        ><a
+          href="https://www.instagram.com/usekelzi/"
+          target="_blank"
+          rel="noopener noreferrer"
+          >Instagram</a
+        >
+      </nav>
+      <div class="footer-bottom">
+        <span>© <span data-year>2026</span> Kelzi by Groundwork</span
+        ><span>Product preview · Simulated orders and payments</span>
+      </div>
+    </footer>
+  </body>
+</html>

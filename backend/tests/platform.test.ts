@@ -413,7 +413,11 @@ test("public home, retired references and payment returns use the right screens"
     const home = await fetch(base);
     assert.equal(home.status, 200);
     const html = await home.text();
-    assert.match(html, /A better end to every meal/);
+    assert.match(html, /Made for the moment — Kelzi by Groundwork/);
+    assert.match(html, /href="\/presentation.html#experience"/);
+    const presentation = await fetch(base + "/presentation.html");
+    assert.equal(presentation.status, 200);
+    assert.match(await presentation.text(), /id="phoneContent"/);
     assert.doesNotMatch(html, /Active Mode:|Integer Cents|bannerModeSpecs/);
     for (const path of ["/", "/index.html"]) {
       const callback = await fetch(base + path + "?payment=test&reference=gw-test", { redirect: "manual" });

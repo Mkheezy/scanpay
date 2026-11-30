@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="en-ZA">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#F2F4F8" />
+    <title>The guest experience — Kelzi by Groundwork</title>
+    <meta
+      name="description"
+      content="Kelzi connects the table, the order and the moment. Explore the guest experience and restaurant pilot vision."
+    />
+    <link rel="icon" href="assets/kelzi.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="site.css" />
+    <script type="module" src="site.js"></script>
+    <link rel="canonical" href="https://www.kelzi.co.za/experience.html" />
+  </head>
+  <body data-page="experience.html">
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="nav glass">
+      <a href="index.html" class="brand" aria-label="Kelzi home"
+        ><img src="assets/kelzi.svg" width="30" height="32" alt="" /><span
+          >Kelzi<small>by Groundwork</small></span
+        ></a
+      ><span class="nav-location">Guest experience</span>
+      <div class="nav-actions">
+        <a class="button compact" href="experience.html">Experience Kelzi</a
+        ><button
+          class="icon-button"
+          id="menuOpen"
+          aria-label="Open navigation"
+          aria-haspopup="dialog"
+          aria-expanded="false"
+          aria-controls="navDialog"
+        >
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.5"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M4 8h16M4 16h16" />
+          </svg>
+        </button>
+      </div>
+    </header>
+    <dialog id="navDialog" class="nav-dialog glass" aria-labelledby="navTitle">
+      <div class="dialog-head">
+        <span id="navTitle">Explore Kelzi</span
+        ><button
+          class="icon-button"
+          id="menuClose"
+          aria-label="Close navigation"
+        >
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.5"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="m6 6 12 12M18 6 6 18" />
+          </svg>
+        </button>
+      </div>
+      <nav>
+        <a href="index.html"
+          ><span>The product</span><small>Meet Kelzi</small></a
+        ><a href="experience.html" aria-current="page"
+          ><span>Guest experience</span><small>Try the journey</small></a
+        ><a href="restaurants.html"
+          ><span>For restaurants</span><small>Run a service</small></a
+        ><a href="opportunity.html"
+          ><span>The opportunity</span><small>Explore the vision</small></a
+        >
+      </nav>
+      <a class="quiet-link" href="/presentation.html#experience"
+        >Open the full ordering demo</a
+      >
+    </dialog>
+    <main id="main">
+      <section class="page-intro wrap">
+        <span class="eyebrow entrance">The guest experience</span>
+        <h1 class="entrance">
+          Take a seat.<br /><span class="silver-type">Make it yours.</span>
+        </h1>
+        <p class="lede entrance" style="--delay: 120ms">
+          A small taste of a smoother service.<br />Build an order, choose your
+          share and try a simulated payment.
+        </p>
+      </section>
+      <section class="interactive-suite wrap">
+        <div class="journey-rail" aria-label="Order progress">
+          <span data-progress="0" class="current">Choose</span><i></i
+          ><span data-progress="1">Your share</span><i></i
+          ><span data-progress="2">All settled</span
+          ><button class="text-button" id="restart">Start again</button>
+        </div>
+        <div class="guest-workspace">
+          <div class="menu-column">
+            <div class="workspace-heading">
+              <div>
+                <span class="eyebrow">The Olive Room · Table 12</span>
+                <h2>A little of<br />what you love.</h2>
+              </div>
+              <span class="sample-tag">Sample menu</span>
+            </div>
+            <div class="menu-items" id="menuItems"></div>
+            <div class="menu-image">
+              <img
+                src="assets/ordering.jpg"
+                width="1536"
+                height="1024"
+                alt="Illustrative guest browsing a menu on their phone"
+                loading="lazy"
+              />
+            </div>
+          </div>
+          <aside class="checkout-panel glass" aria-labelledby="basketTitle">
+            <div id="checkout">
+              <span class="eyebrow">Your table, your choices</span>
+              <h2 id="basketTitle">Your order.</h2>
+              <div id="basketLines" class="basket-lines"></div>
+              <div class="total-row">
+                <span>Order total</span><strong id="orderTotal">R0.00</strong>
+              </div>
+              <p class="muted small">Add something from the menu to begin.</p>
+              <button class="button wide" id="placeOrder" disabled>
+                Place demo order
+              </button>
+            </div>
+            <div class="demo-footnote">No food is ordered. No money moves.</div>
+            <div
+              class="status-message"
+              id="guestStatus"
+              role="status"
+              aria-live="polite"
+            ></div>
+          </aside>
+        </div>
+      </section>
+      <section class="wrap quiet-section">
+        <span class="eyebrow">Keep exploring</span>
+        <h2>The other side<br />of your order.</h2>
+        <p>
+          Your latest sample order is available in the restaurant view on this
+          browser.
+        </p>
+        <div class="actions">
+          <a class="button" href="restaurants.html">Open the restaurant view</a
+          ><a class="quiet-link" href="/presentation.html#experience"
+            >Try the full ordering demo</a
+          >
+        </div>
+      </section>
+      <section class="closing wrap reveal">
+        <div class="closing-mark" aria-hidden="true">
+          <img src="assets/kelzi.svg" alt="" />
+        </div>
+        <div>
+          <span class="eyebrow">Let’s build what comes next</span>
+          <h2>A better service starts<br />with a conversation.</h2>
+          <a
+            class="button"
+            href="mailto:Jabulani@groundworktech.co.za?subject=Kelzi%20enquiry"
+            >Discuss a pilot</a
+          >
+        </div>
+      </section>
+    </main>
+    <footer class="footer wrap">
+      <div class="footer-top">
+        <a class="brand" href="index.html" aria-label="Kelzi home"
+          ><img src="assets/kelzi.svg" width="30" height="32" alt="" /><span
+            >Kelzi<small>by Groundwork</small></span
+          ></a
+        >
+        <p>Made for the moment.<br />Built by Groundwork.</p>
+      </div>
+      <nav aria-label="Footer">
+        <a href="index.html">The product</a
+        ><a href="experience.html">Guest experience</a
+        ><a href="restaurants.html">For restaurants</a
+        ><a href="opportunity.html">The opportunity</a
+        ><a href="privacy.html">Privacy</a
+        ><a href="mailto:Jabulani@groundworktech.co.za">Contact</a
+        ><a
+          href="https://www.instagram.com/usekelzi/"
+          target="_blank"
+          rel="noopener noreferrer"
+          >Instagram</a
+        >
+      </nav>
+      <div class="footer-bottom">
+        <span>© <span data-year>2026</span> Kelzi by Groundwork</span
+        ><span>Product preview · Simulated orders and payments</span>
+      </div>
+    </footer>
+  </body>
+</html>

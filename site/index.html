@@ -1,592 +1,391 @@
 <!doctype html>
-<html lang="en" data-theme="sequoia-light">
+<html lang="en-ZA">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>Kelzi — A better end to every meal</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap"
-      rel="stylesheet"
-    />
-    <link rel="stylesheet" href="/master.css" />
-    <link rel="stylesheet" href="/pitch.css" />
-    <link rel="stylesheet" href="/glass.css" />
-    <link rel="stylesheet" href="/brand.css" />
-    <link rel="icon" href="/kelzi-mark.svg" type="image/svg+xml" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#F2F4F8" />
+    <title>Made for the moment — Kelzi by Groundwork</title>
     <meta
       name="description"
-      content="Kelzi by Groundwork. Scan your table, order your meal, split the bill and pay from your phone."
+      content="Kelzi connects the table, the order and the moment. Explore the guest experience and restaurant pilot vision."
     />
+    <link rel="icon" href="assets/kelzi.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="site.css" />
+    <script type="module" src="site.js"></script>
+    <link rel="canonical" href="https://www.kelzi.co.za/" />
   </head>
-  <body>
-    <header class="pitch-header">
-      <a class="kelzi-brand" href="#opportunity" aria-label="Kelzi home"
-        ><span class="kelzi-mark" aria-hidden="true"></span
-        ><span class="kelzi-wordmark"
-          ><strong>Kelzi</strong><small>by Groundwork</small></span
+  <body data-page="index.html">
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="nav glass">
+      <a href="index.html" class="brand" aria-label="Kelzi home"
+        ><img src="assets/kelzi.svg" width="30" height="32" alt="" /><span
+          >Kelzi<small>by Groundwork</small></span
         ></a
-      >
-      <span class="header-chapter" id="headerChapter">Opportunity</span>
-      <button
-        class="menu-toggle"
-        id="menuToggle"
-        aria-label="Open navigation menu"
-        aria-haspopup="dialog"
-        aria-expanded="false"
-        aria-controls="navigationDialog"
-      >
-        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-          <path
-            d="M5 8h14M5 16h14"
-            stroke="currentColor"
-            stroke-width="1.6"
-            stroke-linecap="round"
-          />
-        </svg>
-      </button>
-    </header>
-    <dialog
-      class="navigation-sheet"
-      id="navigationDialog"
-      aria-labelledby="navigationTitle"
-    >
-      <div class="sheet-heading">
-        <div>
-          <p class="sheet-eyebrow">KELZI</p>
-          <h2 id="navigationTitle">Explore.</h2>
-        </div>
-        <button
-          class="sheet-close"
-          id="closeNavigation"
-          aria-label="Close navigation menu"
-          autofocus
+      ><span class="nav-location">The product</span>
+      <div class="nav-actions">
+        <a class="button compact" href="experience.html">Experience Kelzi</a
+        ><button
+          class="icon-button"
+          id="menuOpen"
+          aria-label="Open navigation"
+          aria-haspopup="dialog"
+          aria-expanded="false"
+          aria-controls="navDialog"
         >
-          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-            <path
-              d="m7 7 10 10M17 7 7 17"
-              stroke="currentColor"
-              stroke-width="1.5"
-              stroke-linecap="round"
-            />
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.5"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M4 8h16M4 16h16" />
           </svg>
         </button>
       </div>
-      <nav class="sheet-navigation" aria-label="Presentation chapters">
-        <button data-slide="0">
-          <span>01</span><b>Opportunity</b
-          ><span class="menu-current" aria-hidden="true"></span>
-        </button>
-        <button data-slide="1">
-          <span>02</span><b>Experience</b
-          ><span class="menu-current" aria-hidden="true"></span>
-        </button>
-        <button data-slide="2">
-          <span>03</span><b>Operations</b
-          ><span class="menu-current" aria-hidden="true"></span>
-        </button>
-        <button data-slide="3">
-          <span>04</span><b>Business</b
-          ><span class="menu-current" aria-hidden="true"></span>
-        </button>
-        <button data-slide="4">
-          <span>05</span><b>The pilot</b
-          ><span class="menu-current" aria-hidden="true"></span>
-        </button>
-      </nav>
-      <div class="sheet-section">
-        <p class="sheet-eyebrow">TRY THE GUEST EXPERIENCE</p>
-        <div
-          class="sheet-journeys"
-          role="group"
-          aria-label="Choose a guest journey"
+    </header>
+    <dialog id="navDialog" class="nav-dialog glass" aria-labelledby="navTitle">
+      <div class="dialog-head">
+        <span id="navTitle">Explore Kelzi</span
+        ><button
+          class="icon-button"
+          id="menuClose"
+          aria-label="Close navigation"
         >
-          <button data-journey="order" aria-pressed="true">
-            <span>Order &amp; pay</span
-            ><small>Menu, basket, confirmation</small></button
-          ><button data-journey="pay" aria-pressed="false">
-            <span>Pay existing bill</span
-            ><small>Choose a share and settle up</small>
-          </button>
-        </div>
-      </div>
-      <div class="sheet-section">
-        <button class="quiet" id="openPresenter">
-          Five-minute presenter guide ↗
-        </button>
-        <p class="subtle" id="connectionStatus" role="status">
-          Connecting to the restaurant…
-        </p>
-        <details id="connectionHelp" hidden>
-          <summary>Reconnect restaurant</summary>
-          <label for="operatorKey">Demo access key, if required</label>
-          <input id="operatorKey" type="password" autocomplete="off" />
-          <button class="quiet" id="reconnect">Reconnect</button>
-        </details>
-      </div>
-      <div class="sheet-tools">
-        <button id="theme" aria-label="Switch to dark mode">
-          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-            <path
-              d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5Z"
-              stroke="currentColor"
-              stroke-width="1.4"
-            /></svg
-          ><span id="themeLabel">Dark appearance</span></button
-        ><button id="present">
-          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-            <path
-              d="M8 4H4v4m12-4h4v4M4 16v4h4m12-4v4h-4"
-              stroke="currentColor"
-              stroke-width="1.4"
-              stroke-linecap="round"
-            /></svg
-          ><span>Present</span>
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.5"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="m6 6 12 12M18 6 6 18" />
+          </svg>
         </button>
       </div>
+      <nav>
+        <a href="index.html" aria-current="page"
+          ><span>The product</span><small>Meet Kelzi</small></a
+        ><a href="experience.html"
+          ><span>Guest experience</span><small>Try the journey</small></a
+        ><a href="restaurants.html"
+          ><span>For restaurants</span><small>Run a service</small></a
+        ><a href="opportunity.html"
+          ><span>The opportunity</span><small>Explore the vision</small></a
+        >
+      </nav>
+      <a class="quiet-link" href="/presentation.html#experience"
+        >Open the full ordering demo</a
+      >
     </dialog>
-    <main>
-      <section
-        class="slide"
-        id="opportunity"
-        aria-labelledby="opportunity-title"
-      >
-        <div class="split-layout">
-          <div class="chapter-copy">
-            <p class="kicker">01 / THE OPPORTUNITY</p>
-            <h1 id="opportunity-title">
-              The meal is finished.<br /><span>The waiting shouldn’t be.</span>
-            </h1>
-            <p class="lead">
-              Kelzi lets guests order, split and pay from their phone—while the
-              restaurant keeps its existing till.
-            </p>
-            <button class="cta" data-go="1">
-              Try the guest experience <span>→</span>
-            </button>
-            <p class="subtle">
-              No app download. One connected table experience.
-            </p>
+    <main id="main">
+      <section class="hero wrap">
+        <div class="hero-copy">
+          <p class="eyebrow entrance">
+            Hospitality, with a little more possibility.
+          </p>
+          <h1 class="entrance" style="--delay: 0ms">
+            Less waiting.<br /><span class="silver-type">More living.</span>
+          </h1>
+          <p class="hero-description entrance" style="--delay: 120ms">
+            The table. The order. The bill.<br />Beautifully connected by Kelzi.
+          </p>
+          <div class="actions entrance" style="--delay: 200ms">
+            <a class="button" href="experience.html"
+              >Step inside the experience</a
+            ><a class="quiet-link" href="opportunity.html"
+              >The bigger picture</a
+            >
           </div>
-          <div class="opportunity-visual">
-            <div class="moment">
-              <span class="moment-index">TODAY</span>
-              <h3>“Could we get the bill?”</h3>
-              <div class="wait-steps">
-                <span>Ask for bill</span><i>→</i><span>Wait for terminal</span
-                ><i>→</i><span>Work out the split</span>
-              </div>
-            </div>
-            <div class="moment future">
-              <span class="moment-index">WITH KELZI</span>
-              <h3>Leave when you’re ready.</h3>
-              <div class="path">
-                <div>
-                  <b>01</b><strong>Scan</strong
-                  ><small>Your table. Your bill.</small>
-                </div>
-                <div>
-                  <b>02</b><strong>Choose</strong
-                  ><small>Your share and tip.</small>
-                </div>
-                <div>
-                  <b>03</b><strong>Pay</strong
-                  ><small>Both sides confirmed.</small>
-                </div>
-              </div>
-              <div class="benefit">
-                <span class="check">✓</span> A better guest experience, built
-                around the restaurant.
-              </div>
-            </div>
+          <div class="hero-signature">
+            <span class="line"></span>Your table. Your way.
           </div>
         </div>
-        <div class="bottom-note">
-          <strong>The first customer</strong
-          ><span
-            >Independent and small-group restaurants on one supported till
-            system in Gauteng.</span
+        <div
+          class="theatre"
+          id="theatre"
+          data-chapter="0"
+          aria-label="Animated product illustration"
+        >
+          <div class="orbit orbit-one" aria-hidden="true"></div>
+          <div class="orbit orbit-two" aria-hidden="true"></div>
+          <div class="plinth" aria-hidden="true"></div>
+          <div class="qr-object glass">
+            <div class="qr-brand">
+              <img src="assets/kelzi.svg" width="30" height="32" alt="" /><span
+                >Kelzi<small>by Groundwork</small></span
+              >
+            </div>
+            <img
+              class="qr-image"
+              src="assets/demo-qr.svg"
+              alt="QR code linking to the full ordering demo"
+            />
+            <div class="scan-beam" aria-hidden="true"></div>
+            <span>One scan.<br />Your table, connected.</span>
+          </div>
+          <div class="device">
+            <div class="device-screen">
+              <div class="device-island" aria-hidden="true"></div>
+              <div class="device-header">
+                <span>THE OLIVE ROOM</span><b>12</b>
+              </div>
+              <div id="heroScreen">
+                <span class="screen-kicker">Welcome to your table</span>
+                <h3>Make yourself<br />at home.</h3>
+                <div class="screen-art">
+                  <img src="assets/kelzi.svg" alt="" class="screen-mark" /><span
+                    class="halo halo-one"
+                  ></span
+                  ><span class="halo halo-two"></span>
+                </div>
+                <div class="screen-row">
+                  <span>Your table</span><strong>Table 12</strong>
+                </div>
+                <div class="screen-row">
+                  <span>App download</span><strong>Not needed</strong>
+                </div>
+                <div class="screen-button">Explore the menu</div>
+              </div>
+              <div class="device-home" aria-hidden="true"></div>
+            </div>
+          </div>
+          <div class="floating-receipt glass" id="heroReceipt">
+            <span class="receipt-icon"
+              ><svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path
+                  d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5M7 12h10"
+                /></svg></span
+            ><span class="micro">A LITTLE LESS WAITING</span
+            ><strong id="receiptTitle">You’re connected.</strong>
+            <p id="receiptBody">
+              The menu, your order and your bill. All from your table.
+            </p>
+            <div class="receipt-line">
+              <span>Table 12</span><b id="receiptStatus">Ready</b>
+            </div>
+          </div>
+          <div class="theatre-caption">
+            INTERACTIVE PRODUCT STORY <span>Illustrative experience</span>
+          </div>
+        </div>
+      </section>
+      <section class="chapter-dock wrap" aria-label="Product story controls">
+        <div class="chapter-tabs" role="tablist" aria-label="Product chapters">
+          <button
+            role="tab"
+            aria-selected="true"
+            tabindex="0"
+            aria-controls="chapterPanel"
+            data-chapter-button="0"
+            id="chapter-0"
           >
-        </div>
-      </section>
-      <section
-        class="slide"
-        id="experience"
-        aria-labelledby="experience-title"
-        hidden
-      >
-        <div class="split-layout experience-layout">
-          <div class="chapter-copy">
-            <p class="kicker">02 / THE GUEST EXPERIENCE</p>
-            <h2 id="experience-title">Your table.<br />Your choice.</h2>
-            <p class="lead">
-              Order from your phone, or settle a bill your waiter has already
-              opened. Try both journeys at The Olive Room.
-            </p>
-            <p class="journey-label" id="journeyLabel">Order &amp; pay</p>
-            <ol class="demo-steps">
-              <li data-step-marker="0">
-                <span>1</span>
-                <div>
-                  <b>Scan the table</b>
-                  <p>The correct bill opens in the browser.</p>
-                </div>
-              </li>
-              <li data-step-marker="1">
-                <span>2</span>
-                <div>
-                  <b>Choose a share</b>
-                  <p>Split the bill and add an optional tip.</p>
-                </div>
-              </li>
-              <li data-step-marker="2">
-                <span>3</span>
-                <div>
-                  <b>Get confirmation</b>
-                  <p>Payment and till update are checked separately.</p>
-                </div>
-              </li>
-            </ol>
-            <button class="quiet" id="restart">↺ Restart walkthrough</button>
-          </div>
-          <div class="device-wrap">
-            <div class="iphone-chassis">
-              <div class="iphone-screen">
-                <header class="ios-statusbar">
-                  <div class="ios-statusbar__top">
-                    <span>9:41</span>
-                    <div class="dynamic-island">
-                      <span class="dynamic-island__dot"></span>
-                    </div>
-                    <span>5G</span>
-                  </div>
-                  <div class="ios-navbar">
-                    <span class="ios-navbar__brand">THE OLIVE ROOM</span
-                    ><span class="ios-navbar__table-pill">Table 07</span>
-                  </div>
-                </header>
-                <div id="phoneContent"></div>
-              </div>
-            </div>
-            <span class="device-caption"
-              >Kelzi guest experience · no real payment</span
-            >
-          </div>
-        </div>
-      </section>
-      <section
-        class="slide"
-        id="operations"
-        aria-labelledby="operations-title"
-        hidden
-      >
-        <div class="section-intro">
-          <p class="kicker">03 / THE RESTAURANT EXPERIENCE</p>
-          <h2 id="operations-title">Confidence on both sides of the table.</h2>
-          <p class="lead">
-            A guest’s payment is only complete when the restaurant can account
-            for it.
-          </p>
-        </div>
-        <div id="orderOperations">
-          <div class="queue-toolbar">
-            <span id="queueSummary">Your restaurant queue</span
-            ><button class="quiet" id="refreshQueue">Refresh queue ↻</button>
-          </div>
-          <p id="queueStatus" class="subtle" role="status"></p>
-          <div id="kitchenQueue" class="kitchen-queue"></div>
-          <div id="failedOrders"></div>
-        </div>
-        <div class="operator-layout" id="paymentOperations">
-          <div class="operator-board">
-            <div class="board-header">
-              <div>
-                <small>THE OLIVE ROOM</small>
-                <h3>Table 07</h3>
-              </div>
-              <span class="settled-chip" id="opsBadge">ILLUSTRATIVE VIEW</span>
-            </div>
-            <div class="ops-metrics">
-              <div>
-                <small>Bill payment</small
-                ><strong id="opsPrincipal">R212.50</strong>
-              </div>
-              <div>
-                <small>Optional tip</small><strong id="opsTip">R21.25</strong>
-              </div>
-              <div>
-                <small>Still on the table</small
-                ><strong id="opsRemaining">R212.50</strong>
-              </div>
-            </div>
-            <div class="confirmation">
-              <span class="check">✓</span>
-              <div>
-                <b>Payment provider confirms funds</b>
-                <p>The amount and reference match.</p>
-              </div>
-            </div>
-            <div class="confirmation" id="posConfirmation"></div>
-            <div class="operator-action" id="opsAction"></div>
-            <div class="order-ticket" id="orderTicket" hidden></div>
-          </div>
-          <div class="operations-copy">
-            <h3>The till stays the source of truth.</h3>
-            <p>
-              Kelzi connects the guest’s payment to the original restaurant
-              bill. Staff see what settled and what needs attention.
-            </p>
-            <div class="exception-choice">
-              <span>Explore the outcome</span>
-              <div class="ios-segmented">
-                <button class="ios-segmented__btn" data-outcome="normal">
-                  Normal payment</button
-                ><button class="ios-segmented__btn" data-outcome="offline">
-                  Till offline
-                </button>
-              </div>
-            </div>
-            <p class="subtle">
-              Simulated scenarios. Live vendor approval is still required.
-            </p>
-          </div>
-        </div>
-      </section>
-      <section
-        class="slide"
-        id="business"
-        aria-labelledby="business-title"
-        hidden
-      >
-        <div class="section-intro">
-          <p class="kicker">04 / THE BUSINESS</p>
-          <h2 id="business-title">
-            Sell a better checkout.<br />Keep the restaurant’s systems.
-          </h2>
-          <p class="lead">
-            A venue subscription, introduced through a focused integration and a
-            repeatable onboarding process.
-          </p>
-        </div>
-        <div class="business-grid">
-          <article class="pricing-card">
-            <span class="kicker">ENTRY PRODUCT · QR PAY</span>
-            <div class="price">R349<span>/ venue / month</span></div>
-            <p>Waiter takes the order.<br />Guest pays from their phone.</p>
-            <span class="hypothesis"
-              >Pricing hypothesis · to validate in pilot</span
-            >
-          </article>
-          <article class="business-card">
-            <span class="number">01</span>
-            <h3>Win one integration</h3>
-            <p>
-              Agree commercial terms and prove compatibility with one till
-              partner.
-            </p>
-          </article>
-          <article class="business-card">
-            <span class="number">02</span>
-            <h3>Prove value in service</h3>
-            <p>
-              Measure guest adoption, payment time and staff intervention at two
-              venues.
-            </p>
-          </article>
-          <article class="business-card">
-            <span class="number">03</span>
-            <h3>Repeat the rollout</h3>
-            <p>
-              Use an established onboarding playbook to reach more venues on
-              that till system.
-            </p>
-          </article>
-        </div>
-        <div class="bottom-note">
-          <strong>Expansion after proof</strong
-          ><span
-            >Ordering follows once payments are proven and kitchen integration
-            is approved. Payment fees, till integration costs and taxes are
-            separate.</span
+            <span>01</span>Connect</button
+          ><button
+            role="tab"
+            aria-selected="false"
+            tabindex="-1"
+            aria-controls="chapterPanel"
+            data-chapter-button="1"
+            id="chapter-1"
           >
-        </div>
-      </section>
-      <section class="slide" id="pilot" aria-labelledby="pilot-title" hidden>
-        <div class="section-intro">
-          <p class="kicker">05 / THE FUNDING CONVERSATION</p>
-          <h2 id="pilot-title">Fund the proof.<br />Then fund the rollout.</h2>
-          <p class="lead">
-            Support a controlled pilot: one approved till integration, one
-            payment partner, and two restaurants.
-          </p>
-        </div>
-        <div class="pilot-grid">
-          <article class="pilot-card">
-            <span class="phase">01 · ENABLE</span>
-            <h3>Secure the partners</h3>
-            <p>
-              Confirm till access, payment terms, pilot venues and the cost of
-              delivery.
-            </p>
-            <span class="gate-label"
-              >Gate: written scope and partner approval</span
-            >
-          </article>
-          <article class="pilot-card">
-            <span class="phase">02 · PROVE</span>
-            <h3>Run real service tests</h3>
-            <p>
-              Validate partial payments, tips, reconciliation and recovery when
-              the till is unavailable.
-            </p>
-            <span class="gate-label">Gate: agreed acceptance tests pass</span>
-          </article>
-          <article class="pilot-card">
-            <span class="phase">03 · DECIDE</span>
-            <h3>Measure the case to scale</h3>
-            <p>
-              Track adoption, median payment time, matched payments and support
-              effort per venue.
-            </p>
-            <span class="gate-label"
-              >Gate: pilot evidence supports rollout</span
-            >
-          </article>
-        </div>
-        <div class="funding-ask">
-          <div>
-            <h3>The decision today</h3>
-            <p>
-              Back partner discovery and a costed pilot plan. Agree the
-              investment amount and success thresholds before launch.
-            </p>
-          </div>
-          <button class="cta" id="readiness">
-            What is built today? <span>↗</span>
+            <span>02</span>Order</button
+          ><button
+            role="tab"
+            aria-selected="false"
+            tabindex="-1"
+            aria-controls="chapterPanel"
+            data-chapter-button="2"
+            id="chapter-2"
+          >
+            <span>03</span>Split</button
+          ><button
+            role="tab"
+            aria-selected="false"
+            tabindex="-1"
+            aria-controls="chapterPanel"
+            data-chapter-button="3"
+            id="chapter-3"
+          >
+            <span>04</span>Settle
           </button>
+        </div>
+        <button class="motion-toggle" id="motionToggle" aria-pressed="false">
+          Pause motion
+        </button>
+        <div id="chapterPanel" role="tabpanel" aria-labelledby="chapter-0">
+          <p id="chapterCaption">
+            One scan opens your table’s experience. No app to download.
+          </p>
+          <span>Explore the chapters</span>
+        </div>
+      </section>
+      <section class="editorial wrap reveal">
+        <div class="editorial-image">
+          <img
+            src="assets/dining.jpg"
+            width="1536"
+            height="1024"
+            alt="Illustrative scene of friends enjoying a restaurant lunch"
+            loading="lazy"
+          /><span class="photo-note"
+            >More room for the people you came for.</span
+          >
+        </div>
+        <div class="editorial-copy">
+          <span class="eyebrow">The best technology steps aside</span>
+          <h2>The moment<br />is the point.</h2>
+          <p>
+            No one comes out for dinner to chase a menu, catch a waiter’s eye or
+            untangle a bill. Kelzi brings those steps together, so hospitality
+            stays human.
+          </p>
+          <a class="quiet-link" href="experience.html"
+            >See it from your guest’s seat</a
+          >
+        </div>
+      </section>
+      <section class="connection-section">
+        <div class="wrap">
+          <div class="section-title reveal">
+            <span class="eyebrow"
+              >One experience. Both sides of the table.</span
+            >
+            <h2>A small interaction.<br />A connected service.</h2>
+            <p>
+              Follow an order from a guest’s phone to the restaurant team, then
+              through to a simulated payment.
+            </p>
+          </div>
+          <div class="connection-map reveal">
+            <div class="map-node">
+              <span class="map-symbol"
+                ><svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.5"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5M7 12h10" /></svg
+              ></span>
+              <h3>The guest</h3>
+              <p>Discover. Choose.<br />Enjoy the moment.</p>
+            </div>
+            <div class="signal-track" aria-hidden="true"><i></i></div>
+            <div class="map-core">
+              <img src="assets/kelzi.svg" alt="Kelzi" /><span
+                >One shared journey</span
+              >
+            </div>
+            <div class="signal-track reverse" aria-hidden="true"><i></i></div>
+            <div class="map-node">
+              <span class="map-symbol"
+                ><svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.5"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M5 7h14l1 14H4L5 7Zm3 0V5a4 4 0 0 1 8 0v2" /></svg
+              ></span>
+              <h3>The restaurant</h3>
+              <p>Receive. Prepare.<br />Keep service moving.</p>
+            </div>
+          </div>
+          <div class="connection-bottom">
+            <span
+              >Interactive simulations today. Pilot integrations agreed per
+              venue.</span
+            ><a class="button pale" href="restaurants.html"
+              >Explore the restaurant view</a
+            >
+          </div>
+        </div>
+      </section>
+      <section class="pathways wrap reveal">
+        <div>
+          <span class="eyebrow">Go a little deeper</span>
+          <h2>There’s more<br />to the table.</h2>
+        </div>
+        <div class="pathway-links">
+          <a href="experience.html"
+            ><span>For the guest</span><strong>Feel the experience.</strong
+            ><small
+              >Build an order. Split a bill. See the confirmation.</small
+            ></a
+          ><a href="restaurants.html"
+            ><span>For the team</span><strong>Follow the service.</strong
+            ><small>Move a sample order from received to ready.</small></a
+          ><a href="opportunity.html"
+            ><span>For our next partners</span
+            ><strong>Explore the opportunity.</strong
+            ><small
+              >The pilot thesis, the milestones and what we need to
+              prove.</small
+            ></a
+          >
+        </div>
+      </section>
+      <section class="closing wrap reveal">
+        <div class="closing-mark" aria-hidden="true">
+          <img src="assets/kelzi.svg" alt="" />
+        </div>
+        <div>
+          <span class="eyebrow">Let’s build what comes next</span>
+          <h2>A better service starts<br />with a conversation.</h2>
+          <a
+            class="button"
+            href="mailto:Jabulani@groundworktech.co.za?subject=Kelzi%20enquiry"
+            >Discuss a pilot</a
+          >
         </div>
       </section>
     </main>
-    <footer class="presentation-footer">
-      <span id="pageLabel">01 / 05 · Opportunity</span>
-      <div>
-        <button class="quiet" id="prev" aria-label="Previous chapter">←</button
-        ><button class="next" id="next">Guest experience →</button>
+    <footer class="footer wrap">
+      <div class="footer-top">
+        <a class="brand" href="index.html" aria-label="Kelzi home"
+          ><img src="assets/kelzi.svg" width="30" height="32" alt="" /><span
+            >Kelzi<small>by Groundwork</small></span
+          ></a
+        >
+        <p>Made for the moment.<br />Built by Groundwork.</p>
       </div>
-      <span class="demo-label">Interactive demo · pre-launch</span>
+      <nav aria-label="Footer">
+        <a href="index.html">The product</a
+        ><a href="experience.html">Guest experience</a
+        ><a href="restaurants.html">For restaurants</a
+        ><a href="opportunity.html">The opportunity</a
+        ><a href="privacy.html">Privacy</a
+        ><a href="mailto:Jabulani@groundworktech.co.za">Contact</a
+        ><a
+          href="https://www.instagram.com/usekelzi/"
+          target="_blank"
+          rel="noopener noreferrer"
+          >Instagram</a
+        >
+      </nav>
+      <div class="footer-bottom">
+        <span>© <span data-year>2026</span> Kelzi by Groundwork</span
+        ><span>Product preview · Simulated orders and payments</span>
+      </div>
     </footer>
-    <dialog id="readinessDialog">
-      <button
-        class="quiet close"
-        id="closeDialog"
-        aria-label="Close readiness summary"
-      >
-        ×
-      </button>
-      <p class="kicker">WHERE WE ARE TODAY</p>
-      <h2>Ready to demonstrate.<br />Preparing for a pilot.</h2>
-      <div class="readiness-row">
-        <b>Built and tested</b>
-        <p>
-          Orders can be saved in the connected demo database and moved through
-          Received, Preparing and Ready. The device-only preview saves locally.
-          A separate payment test console exercises till recovery.
-        </p>
-      </div>
-      <div class="readiness-row">
-        <b>Next: connect the partners</b>
-        <p>
-          Payment integration has been started. Testing with a payment partner
-          and access to a restaurant till are still needed before a live pilot.
-        </p>
-      </div>
-      <div class="readiness-row">
-        <b>Then: prove it in service</b>
-        <p>
-          Agree the pilot scope, complete security and payment checks, and
-          confirm the full experience with the first two restaurants.
-        </p>
-      </div>
-      <p class="subtle">
-        Sample restaurant and menu. Connected orders are saved as demo records;
-        payments are simulated and no real kitchen receives an order.
-      </p>
-    </dialog>
-    <dialog id="presenterDialog" aria-labelledby="presenterTitle">
-      <button
-        class="quiet close"
-        id="closePresenter"
-        aria-label="Close presenter guide"
-      >
-        ×
-      </button>
-      <p class="kicker">FIVE MINUTES · ONE CLEAR STORY</p>
-      <h2 id="presenterTitle">From table<br />to proof.</h2>
-      <p class="subtle" id="presenterConnection"></p>
-      <ol class="presenter-timeline">
-        <li>
-          <span>0:00–0:40</span>
-          <div>
-            <b>The waiting problem</b>
-            <p>
-              Guests wait to order or settle up. Kelzi gives them control from
-              their phone while staff keep visibility.
-            </p>
-          </div>
-        </li>
-        <li>
-          <span>0:40–2:00</span>
-          <div>
-            <b>Place an order</b>
-            <p>
-              Add a burger with double patty and two lemonades. Add “No onions”
-              and a 12% tip. The total is R369.60. Place the demo order, then
-              refresh: the confirmation remains.
-            </p>
-          </div>
-        </li>
-        <li>
-          <span>2:00–3:15</span>
-          <div>
-            <b>Show the restaurant</b>
-            <p>
-              Open the restaurant ticket. Move it from Received to Preparing to
-              Ready. The guest sees the same status. Connected mode saves this
-              in the database.
-            </p>
-          </div>
-        </li>
-        <li>
-          <span>3:15–4:00</span>
-          <div>
-            <b>Explain the business</b>
-            <p>
-              R349 per venue per month is a pricing hypothesis for QR pay.
-              Ordering is an expansion opportunity. Partner costs and margins
-              still need validation.
-            </p>
-          </div>
-        </li>
-        <li>
-          <span>4:00–5:00</span>
-          <div>
-            <b>Ask for a controlled pilot</b>
-            <p>
-              Back one till integration, one payment partner and two venues.
-              Agree the budget and success thresholds before launch. Measure
-              adoption, payment time and staff intervention.
-            </p>
-          </div>
-        </li>
-      </ol>
-      <p class="subtle">
-        Optional resilience proof: start another order, choose “Payment
-        declined” under Demo payment, then retry. It stays out of the kitchen
-        until the simulated payment succeeds.
-      </p>
-      <button class="cta" id="startPresentation">Start the story →</button>
-    </dialog>
-    <script type="module" src="/master.js"></script>
   </body>
 </html>
