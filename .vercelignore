@@ -1,4 +1,10 @@
-backend/
 brand/
 .git/
+.agents/
+backend/public/
+backend/tests/
+backend/docs/
+backend/styles/
+backend/.data/
+**/node_modules/
 *.zip

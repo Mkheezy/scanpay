@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en-ZA">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#f2f4f8" />
+    <meta name="robots" content="noindex" />
+    <title>Kelzi — Your restaurant, connected</title>
+    <link rel="icon" href="assets/kelzi.svg" />
+    <link rel="stylesheet" href="app.css" />
+    <script type="module" src="product-app.js"></script>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="app-nav glass">
+      <a class="brand" href="/" aria-label="Kelzi website"
+        ><img src="assets/kelzi.svg" alt="" width="28" height="30" /><span
+          >Kelzi<small>by Groundwork</small></span
+        ></a
+      >
+      <div id="accountActions"></div>
+    </header>
+    <div id="notice" role="status" aria-live="polite" hidden></div>
+    <main id="main" tabindex="-1">
+      <div class="loading">Opening Kelzi…</div>
+    </main>
+    <dialog id="editor" aria-labelledby="editorTitle"></dialog>
+    <footer>Kelzi by Groundwork <span>Made for the moment.</span></footer>
+  </body>
+</html>

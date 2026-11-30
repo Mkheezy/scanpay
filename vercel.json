@@ -37,5 +37,11 @@
       "destination": "/",
       "permanent": false
     }
-  ]
+  ],
+  "functions": {
+    "api/product.ts": {
+      "includeFiles": "backend/src/product/schema.sql",
+      "maxDuration": 30
+    }
+  }
 }

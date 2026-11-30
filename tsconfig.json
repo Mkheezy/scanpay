@@ -1,0 +1,7 @@
+{
+  "extends": "./backend/tsconfig.json",
+  "include": [
+    "api/**/*.ts",
+    "backend/src/product/**/*.ts"
+  ]
+}

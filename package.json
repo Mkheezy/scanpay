@@ -5,13 +5,31 @@
   "type": "module",
   "scripts": {
     "build": "node scripts/build-demo.mjs",
-    "check": "node --check site/site.js && node --check site/model.mjs && node --check site/master.js && node --check site/order-model.mjs && node --check site/order-store.mjs && node --check scripts/build-demo.mjs && npm test",
+    "check": "node --check site/product-app.js && node --check site/site.js && node --check site/model.mjs && node --check site/master.js && node --check site/order-model.mjs && node --check site/order-store.mjs && node --check scripts/build-demo.mjs && npm test",
     "test": "node --test tests/*.test.mjs",
     "test:backend": "npm --prefix backend run check",
     "sync:demo": "node scripts/sync-demo.mjs",
-    "demo": "npm run sync:demo && npm --prefix backend start"
+    "demo": "npm run sync:demo && npm --prefix backend start",
+    "product": "npm run sync:demo && npm --prefix backend run product",
+    "typecheck:product": "tsc --noEmit"
   },
   "engines": {
     "node": "22.x"
+  },
+  "dependencies": {
+    "@electric-sql/pglite": "^0.3.14",
+    "express": "^5.1.0",
+    "pg": "^8.16.3",
+    "qrcode": "^1.5.4",
+    "zod": "^4.1.12"
+  },
+  "devDependencies": {
+    "@types/express": "^5.0.5",
+    "@types/jsdom": "^30.0.0",
+    "@types/node": "^22.19.0",
+    "@types/pg": "^8.15.6",
+    "@types/qrcode": "^1.5.5",
+    "jsdom": "^27.0.1",
+    "typescript": "^5.9.3"
   }
 }

@@ -1,6 +1,9 @@
 // Explicit public asset manifest shared by Vercel and the local backend.
 export const DEMO_ASSETS = Object.freeze([
   "index.html",
+  "app.html",
+  "app.css",
+  "product-app.js",
   "experience.html",
   "restaurants.html",
   "opportunity.html",

@@ -13,7 +13,8 @@
     "test": "tsx --test tests/*.test.ts",
     "typecheck": "tsc --noEmit",
     "check": "npm run typecheck && npm test",
-    "build:styles": "sass styles/style.scss public/style.css --no-source-map"
+    "build:styles": "sass styles/style.scss public/style.css --no-source-map",
+    "product": "node --import tsx src/product/server.ts"
   },
   "dependencies": {
     "@electric-sql/pglite": "^0.3.14",
@@ -30,6 +31,8 @@
     "prettier": "^3.9.10",
     "sass": "1.93.2",
     "tsx": "^4.20.6",
-    "typescript": "^5.9.3"
+    "typescript": "^5.9.3",
+    "jsdom": "^27.0.1",
+    "@types/jsdom": "^30.0.0"
   }
 }
