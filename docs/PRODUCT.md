@@ -52,7 +52,9 @@ With Node.js 22, run `npm run product:neon` to start the local app against hoste
 
 Run `npm run test:product:neon` for the actual API and DOM client integration suites against hosted PostgreSQL. Each suite creates a unique temporary schema and removes it afterward; it does not truncate or seed the app's public schema. Tests use a direct connection because Neon's transaction pool rejects the startup `search_path` parameter used for schema isolation. The application uses a pooled connection with TLS certificate verification.
 
-Vercel account verification is still blocking deployment configuration. The production credentials are prepared locally but have **not** been installed in Vercel, and the product has not been deployed there. Once access is restored, configure a Preview deployment with development credentials, verify it, then configure Production with the main-branch credentials.
+Git pushes to `demo/titanium-sequoia-vercel` automatically deploy the public site and `/app`; `product/kelzi-web-app` retains the product work. The production credentials are prepared locally but have **not** been installed in Vercel. Vercel account access is still needed for those environment settings. Configure a Preview deployment with development credentials and verify it, then configure Production with the main-branch credentials. Until then, the API reports `SETUP_REQUIRED`.
+
+The TypeScript configuration rewrites relative `.ts` imports to their emitted JavaScript extensions. This is required for Vercel’s packaged function to start. The packaged function was built with the official `@vercel/node` builder and checked both without configuration (503 setup response) and against the hosted development database (200 health response).
 
 ## Verification
 
