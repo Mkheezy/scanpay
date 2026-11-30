@@ -92,25 +92,12 @@ if (hero) {
     '<span class="screen-kicker">Keep it simple</span><h3>Good company.<br>Your share.</h3><div class="screen-price">R175.00</div><p class="screen-small">Your half of a R350.00 bill.</p><div class="screen-options"><span>Full</span><span class="selected">Half</span><span>Quarter</span></div><div class="screen-art"><span class="halo halo-one"></span><span class="halo halo-two"></span><img src="assets/kelzi.svg" class="screen-mark" alt=""></div><div class="screen-button">Settle your share</div>',
     `<span class="screen-kicker">A lovely way to finish</span><h3>All settled.<br>Stay a little.</h3><div class="screen-success">${tick}</div><div class="screen-price" style="font-size:32px;text-align:center">R175.00</div><p class="screen-small" style="text-align:center">Simulated payment complete</p><div class="screen-row"><span>Table 12</span><strong>Share settled</strong></div><div class="screen-button">View your receipt</div>`,
   ];
-  const titles = [
-    "You’re connected.",
-    "Order received.",
-    "Everyone’s included.",
-    "A clear goodbye.",
-  ];
-  const descriptions = [
-    "The menu, your order and your bill. All from your table.",
-    "A clear handover from the guest to the restaurant team.",
-    "Choose a share and an optional tip. See the total first.",
-    "A confirmation for the guest. A record for the team.",
-  ];
   const captions = [
     "One scan opens your table’s experience. No app to download.",
     "Browse the menu and send a sample order to the restaurant.",
     "Choose your portion of the bill and an optional tip.",
     "Explore a simulated payment and a clear confirmation.",
   ];
-  const statuses = ["Ready", "Received", "R175.00", "Share settled"];
   const tabs = $$("[data-chapter-button]"),
     toggle = $("#motionToggle");
   let chapter = 0,
@@ -136,9 +123,6 @@ if (hero) {
     if (manual) paused = true;
     hero.dataset.chapter = String(index);
     $("#heroScreen").innerHTML = screens[index];
-    $("#receiptTitle").textContent = titles[index];
-    $("#receiptBody").textContent = descriptions[index];
-    $("#receiptStatus").textContent = statuses[index];
     $("#chapterCaption").textContent = captions[index];
     $("#chapterPanel").setAttribute("aria-labelledby", tabs[index].id);
     tabs.forEach((t, i) => {
