@@ -2,12 +2,18 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { JSDOM, CookieJar } from "jsdom";
-import { openDB, one } from "../src/db.ts";
+import { one } from "../src/db.ts";
+import { productTestDatabase } from "./product-db.ts";
 import { Product, migrateProduct } from "../src/product/service.ts";
 import { createProductApp } from "../src/product/app.ts";
 // DOM-level client integration. This does not replace visual browser QA.
-test("restaurant setup and guest lost-response retry use the actual API without duplicate orders", async () => {
-  const db = await openDB();
+test("restaurant setup and guest lost-response retry use the actual API without duplicate orders", async (t) => {
+  const fixture = await productTestDatabase();
+  const db = await fixture.open();
+  t.after(async () => {
+    await db.close();
+    await fixture.cleanup();
+  });
   await migrateProduct(db);
   const product = new Product(db),
     server = createProductApp(product, {
@@ -60,7 +66,9 @@ test("restaurant setup and guest lost-response retry use the actual API without 
     return w;
   }
   async function until(fn: () => boolean) {
-    for (let i = 0; i < 500; i++) {
+    const deadline =
+      Date.now() + (process.env.KELZI_TEST_DATABASE_URL ? 30000 : 5000);
+    while (Date.now() < deadline) {
       if (fn()) return;
       await new Promise((r) => setTimeout(r, 10));
     }
@@ -150,6 +158,10 @@ test("restaurant setup and guest lost-response retry use the actual API without 
       g.document.querySelector("#orderHistory").textContent,
       /Paid at venue/,
     );
+    assert.doesNotMatch(
+      g.document.querySelector("#orderHistory").textContent,
+      /Invalid Date/,
+    );
     assert.equal(
       (
         await one(
@@ -162,6 +174,5 @@ test("restaurant setup and guest lost-response retry use the actual API without 
   } finally {
     for (const dom of windows) dom.window.close();
     await new Promise<void>((r) => server.close(() => r()));
-    await db.close();
   }
 });

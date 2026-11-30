@@ -11,6 +11,8 @@
     "sync:demo": "node scripts/sync-demo.mjs",
     "demo": "npm run sync:demo && npm --prefix backend start",
     "product": "npm run sync:demo && npm --prefix backend run product",
+    "product:neon": "npm run sync:demo && npm --prefix backend run product:neon",
+    "test:product:neon": "npm run sync:demo && npm --prefix backend run test:product:neon",
     "typecheck:product": "tsc --noEmit"
   },
   "engines": {

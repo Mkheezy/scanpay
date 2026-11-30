@@ -14,7 +14,9 @@
     "typecheck": "tsc --noEmit",
     "check": "npm run typecheck && npm test",
     "build:styles": "sass styles/style.scss public/style.css --no-source-map",
-    "product": "node --import tsx src/product/server.ts"
+    "product": "node --import tsx src/product/server.ts",
+    "product:neon": "node --env-file=../.env.neon.local --import tsx src/product/server.ts",
+    "test:product:neon": "node --env-file=../.env.neon.local --import tsx --test tests/product.test.ts tests/product-ui.test.ts"
   },
   "dependencies": {
     "@electric-sql/pglite": "^0.3.14",

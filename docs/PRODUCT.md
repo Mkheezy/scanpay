@@ -40,6 +40,18 @@ The Vercel function is `api/product.ts`; the static site remains in `public/`. T
 
 Reference: [Vercel Node.js runtime](https://vercel.com/docs/functions/runtimes/node-js) and [including files in functions](https://vercel.com/kb/guide/how-can-i-use-files-in-serverless-functions).
 
+### Direct Neon setup
+
+Neon is provisioned independently of Vercel under the owner's Free account. Project `kelzi` (`green-fog-63270268`) uses PostgreSQL 17 in `aws-us-east-1`, matching the existing Vercel deployment region. Its `main` branch is reserved for production; `development` is for local development and verification. Both have the product schema, with no seeded restaurant accounts or orders in the public schema.
+
+On the setup computer, `.env.neon.local` contains the pooled development connection, local origin, a private onboarding key, and an unpooled `KELZI_TEST_DATABASE_URL`. `.env.neon.production` contains the separate production connection, `https://www.kelzi.co.za` origin and its own onboarding key. These files have owner-only permissions and are ignored by Git. Do not commit, share or put them in the static build. The Neon CLI sign-in is stored locally under ignored `.data/neon-cli/`.
+
+With Node.js 22, run `npm run product:neon` to start the local app against hosted development data. `npm run product` still uses the embedded database unless `DATABASE_URL` is explicitly supplied. Localhost links work only on the same computer.
+
+Run `npm run test:product:neon` for the actual API and DOM client integration suites against hosted PostgreSQL. Each suite creates a unique temporary schema and removes it afterward; it does not truncate or seed the app's public schema. Tests use a direct connection because Neon's transaction pool rejects the startup `search_path` parameter used for schema isolation. The application uses a pooled connection with TLS certificate verification.
+
+Vercel account verification is still blocking deployment configuration. The production credentials are prepared locally but have **not** been installed in Vercel, and the product has not been deployed there. Once access is restored, configure a Preview deployment with development credentials, verify it, then configure Production with the main-branch credentials.
+
 ## Verification
 
 `npm run check`, `npm run typecheck:product`, `npm run test:backend`, `npm run build`.
@@ -48,6 +60,6 @@ The backend suite covers credentials, session expiry, tenant and guest isolation
 
 ## Before a public commercial launch
 
-This is the first functional ordering release, not a claim of launch readiness. Outstanding work includes visual QA of the actual app (browser tooling was unavailable during implementation), Neon/PostgreSQL deployment verification, email verification and password recovery, staff invitations and roles, production monitoring/backups/retention, custom menu photos, and payment-provider/POS integration and certification. Live cards, refunds, tips and split-payment collection remain disabled. The prior payment sandbox is separate and must not be represented as production settlement.
+This is the first functional ordering release, not a claim of launch readiness. Outstanding work includes visual QA of the actual app (browser tooling was unavailable during implementation), Vercel deployment verification, email verification and password recovery, staff invitations and roles, production monitoring/backups/retention, custom menu photos, and payment-provider/POS integration and certification. Live cards, refunds, tips and split-payment collection remain disabled. The prior payment sandbox is separate and must not be represented as production settlement.
 
-Current validation: 26 frontend tests plus 39 backend/client integration tests pass, along with product TypeScript checks and the static build. Visual app QA and hosted PostgreSQL verification remain outstanding.
+Current validation (30 November 2026): 26 frontend tests and 39 backend/client integration tests pass locally, along with TypeScript checks and the static build. The 11 product API/service tests and the DOM client integration test also pass against hosted Neon PostgreSQL. Both branches' schemas initialize over pooled connections, and the running local app passes its health check using the pooled development connection. Hosted testing caught and fixed PostgreSQL's string timestamp handling in the order-time display. Visual app QA and Vercel deployment verification remain outstanding.

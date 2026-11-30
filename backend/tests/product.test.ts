@@ -1,10 +1,8 @@
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
-import { mkdtemp, rm } from "node:fs/promises";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
 import type { Server } from "node:http";
-import { openDB, one, type DB, type Row } from "../src/db.ts";
+import { one, type DB, type Row } from "../src/db.ts";
+import { productTestDatabase } from "./product-db.ts";
 import { Product, migrateProduct } from "../src/product/service.ts";
 import { createProductApp } from "../src/product/app.ts";
 import { id, token, hash } from "../src/domain.ts";
@@ -12,7 +10,7 @@ let db: DB,
   p: Product,
   server: Server,
   origin: string,
-  dir: string,
+  fixture: Awaited<ReturnType<typeof productTestDatabase>>,
   owner: Row,
   other: Row,
   guest: Row,
@@ -21,8 +19,8 @@ let db: DB,
   ownerRaw: string,
   guestRaw: string;
 before(async () => {
-  dir = await mkdtemp(join(tmpdir(), "kelzi-product-"));
-  db = await openDB(join(dir, "db"));
+  fixture = await productTestDatabase();
+  db = await fixture.open();
   await migrateProduct(db);
   p = new Product(db);
   ownerRaw = await p.register({
@@ -52,9 +50,9 @@ before(async () => {
   origin = "http://127.0.0.1:" + (server.address() as any).port;
 });
 after(async () => {
-  await new Promise<void>((r) => server.close(() => r()));
-  await db.close();
-  await rm(dir, { recursive: true, force: true });
+  if (server) await new Promise<void>((r) => server.close(() => r()));
+  if (db) await db.close();
+  if (fixture) await fixture.cleanup();
 });
 const body = () => ({
   visitId: guest.visit_id,
@@ -367,7 +365,7 @@ test("HTTP rejects cross-origin mutations, invalid totals and unauthorised staff
 test("persistent database retains accounts, menus and orders after a restart", async () => {
   const before = (await p.dashboard(owner)).orders.map((o) => o.id);
   await db.close();
-  db = await openDB(join(dir, "db"));
+  db = await fixture.open();
   await migrateProduct(db);
   p.db = db;
   const after = await p.dashboard(await p.owner(ownerRaw));
