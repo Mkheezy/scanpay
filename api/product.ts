@@ -1,6 +1,7 @@
 import { openDB } from "../backend/src/db.ts";
 import { Product, migrateProduct } from "../backend/src/product/service.ts";
 import { createProductApp } from "../backend/src/product/app.ts";
+import { paymentsFromEnv } from "../backend/src/product/payments.ts";
 let ready: Promise<ReturnType<typeof createProductApp>> | undefined;
 export default async function handler(req: any, res: any) {
   const origin =
@@ -31,6 +32,7 @@ export default async function handler(req: any, res: any) {
           return createProductApp(new Product(db), {
             origin,
             onboardingKey: process.env.KELZI_ONBOARDING_KEY,
+            payments: paymentsFromEnv(db, origin),
           });
         } catch (e) {
           await db.close();

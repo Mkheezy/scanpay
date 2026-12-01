@@ -379,10 +379,17 @@ test("HTTP rejects cross-origin mutations, invalid totals and unauthorised staff
 });
 test("persistent database retains accounts, menus and orders after a restart", async () => {
   const before = (await p.dashboard(owner)).orders.map((o) => o.id);
+  await new Promise<void>((r) => server.close(() => r()));
   await db.close();
   db = await fixture.open();
   await migrateProduct(db);
-  p.db = db;
+  p = new Product(db);
+  server = createProductApp(p, {
+    origin: "http://localhost",
+    local: true,
+  }).listen(0, "127.0.0.1");
+  await new Promise<void>((r) => server.once("listening", r));
+  origin = "http://127.0.0.1:" + (server.address() as any).port;
   const after = await p.dashboard(await p.owner(ownerRaw));
   assert.deepEqual(
     after.orders.map((o) => o.id),

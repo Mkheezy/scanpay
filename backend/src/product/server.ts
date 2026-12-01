@@ -1,6 +1,7 @@
 import { openDB } from "../db.ts";
 import { Product, migrateProduct } from "./service.ts";
 import { createProductApp } from "./app.ts";
+import { paymentsFromEnv } from "./payments.ts";
 const port = Number(process.env.PORT || 4326),
   host = process.env.HOST || "127.0.0.1";
 const local =
@@ -19,6 +20,7 @@ const app = createProductApp(new Product(db), {
   origin,
   local,
   onboardingKey: process.env.KELZI_ONBOARDING_KEY,
+  payments: paymentsFromEnv(db, origin),
 });
 const server = app.listen(port, host, () =>
   console.log(

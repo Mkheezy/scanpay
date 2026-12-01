@@ -153,7 +153,7 @@ function renderMerchant() {
       notice(e.message, true);
     }
   };
-  main.innerHTML = `<section class="intro"><div><p class="eyebrow">Your restaurant</p><h1>${esc(u.venue_name)}</h1><p>Orders received here go to your team. Collect payment at the venue.</p></div><button id="refresh" class="ghost">Refresh</button></section><nav class="tabs" role="tablist" aria-label="Restaurant workspace"><button role="tab" data-view="orders" aria-selected="${view === "orders"}">Orders</button><button role="tab" data-view="menu" aria-selected="${view === "menu"}">Menu</button><button role="tab" data-view="tables" aria-selected="${view === "tables"}">Tables</button></nav><section id="workspace"></section>`;
+  main.innerHTML = `<section class="intro"><div><p class="eyebrow">Your restaurant</p><h1>${esc(u.venue_name)}</h1><p>Orders received here go to your team. ${data.payments?.mode === "live" && data.payments.enabled ? "Guests can pay securely from their phones." : "Collect payment at the venue."}</p></div><button id="refresh" class="ghost">Refresh</button></section><nav class="tabs" role="tablist" aria-label="Restaurant workspace"><button role="tab" data-view="orders" aria-selected="${view === "orders"}">Orders</button><button role="tab" data-view="menu" aria-selected="${view === "menu"}">Menu</button><button role="tab" data-view="tables" aria-selected="${view === "tables"}">Tables</button><button role="tab" data-view="payments" aria-selected="${view === "payments"}">Payments</button></nav><section id="workspace"></section>`;
   main.querySelectorAll("[data-view]").forEach(
     (b) =>
       (b.onclick = () => {
@@ -171,6 +171,91 @@ function renderMerchant() {
   };
   renderWorkspace();
 }
+function paymentControls(order, staff) {
+  if (order.paid_at || order.status === "CANCELLED") return "";
+  const p = order.payment;
+  if (p?.status === "REVIEW")
+    return '<p class="small payment-message">Payment needs review. Please ask the restaurant manager before paying again.</p>';
+  if (p?.status === "SUCCEEDED")
+    return '<p class="small payment-message">Test payment confirmed. No money was collected; please settle with your server.</p>';
+  if (p)
+    return `<div class="payment-actions"><p class="small muted">${p.mode === "test" ? "Test checkout · " : ""}${p.status === "FAILED" ? "Payment was not completed. Please ask your server before paying again." : "Waiting for payment confirmation. Don’t pay twice."}</p>${!staff && p.status === "READY" && checkoutUrl(p.checkoutUrl) ? `<a class="text-link" href="${esc(p.checkoutUrl)}">Continue secure checkout</a>` : ""}<button class="ghost" data-payment-check="${esc(p.id)}">Check payment status</button>${!staff && p.status === "INITIALIZING" && guestData.payments?.enabled ? `<button class="ghost" data-checkout="${esc(order.id)}">Retry checkout setup</button>` : ""}</div>`;
+  return !staff && order.status === "SERVED" && guestData.payments?.enabled
+    ? `<div class="payment-actions"><button data-checkout="${esc(order.id)}">${guestData.payments.mode === "test" ? "Test checkout" : "Pay " + money(order.total_cents)}</button><p class="small muted">Secure checkout by Paystack${guestData.payments.mode === "test" ? " · No money collected" : ""}</p></div>`
+    : "";
+}
+function checkoutUrl(value) {
+  try {
+    const u = new URL(value);
+    return (
+      u.protocol === "https:" &&
+      u.hostname === "checkout.paystack.com" &&
+      !u.username &&
+      !u.password
+    );
+  } catch {
+    return false;
+  }
+}
+function bindPaymentActions(container, staff) {
+  container
+    .querySelectorAll("[data-payment-check]")
+    .forEach(
+      (b) => (b.onclick = () => checkPayment(b.dataset.paymentCheck, staff)),
+    );
+  container.querySelectorAll("[data-checkout]").forEach(
+    (b) =>
+      (b.onclick = () => {
+        const order = guestData.orders.find((o) => o.id === b.dataset.checkout);
+        openDialog(
+          "Pay for your order",
+          `<p>${money(order.total_cents)} · ${guestData.payments.mode === "test" ? "Test mode. No money will be collected." : "You’ll continue to Paystack’s secure checkout."}</p><form id="paymentForm">${field("Receipt email", "email", "email", "", 'required autocomplete="email" maxlength="254"')}<button class="wide" type="submit">Continue to secure checkout</button><p class="form-hint">Your card details are entered with Paystack, never in Kelzi.</p></form>`,
+        );
+        formAction($("#paymentForm"), async (f) => {
+          const result = await api("/guest/orders/" + order.id + "/checkout", {
+            email: f.get("email"),
+          });
+          if (result.checkoutUrl && checkoutUrl(result.checkoutUrl))
+            location.assign(result.checkoutUrl);
+          else {
+            dialog.close();
+            await loadGuest();
+            notice("Check the payment status below before trying again.");
+          }
+        });
+      }),
+  );
+}
+async function checkPayment(id, staff) {
+  if (busy) return;
+  busy = true;
+  try {
+    const result = await api(
+      (staff ? "/merchant" : "/guest") + "/payments/" + id + "/check",
+      {},
+    );
+    if (staff) await loadMerchant();
+    else {
+      guestData = await api("/guest");
+      renderHistory();
+    }
+    notice(
+      result.status === "SUCCEEDED"
+        ? result.mode === "test"
+          ? "Test payment confirmed. No money was collected."
+          : "Payment confirmed. Thank you."
+        : result.status === "FAILED"
+          ? "Payment was not completed. Please ask your server."
+          : result.status === "REVIEW"
+            ? "Payment needs review. Please ask the restaurant manager."
+            : "Payment is still awaiting confirmation. Please don’t pay again.",
+    );
+  } catch (e) {
+    notice(e.message, true);
+  } finally {
+    busy = false;
+  }
+}
 function orderCard(o, staff) {
   const actions = {
     RECEIVED: ["PREPARING", "Start preparing"],
@@ -178,8 +263,11 @@ function orderCard(o, staff) {
     READY: ["SERVED", "Mark served"],
     SERVED: ["PAID", "Record payment"],
   };
-  const next = !o.paid_at && actions[o.status];
-  return `<article class="ticket panel"><div class="ticket-head"><div><h3>${staff ? "Table " + esc(o.table_label) : "Your order"}</h3><small>${new Date(Number(o.created_at)).toLocaleTimeString("en-ZA", { hour: "2-digit", minute: "2-digit" })} · ${esc(o.id.slice(0, 6).toUpperCase())}</small></div><span class="status ${o.paid_at ? "PAID" : o.status}">${statusName(o.paid_at ? "PAID" : o.status)}</span></div><ul class="ticket-lines">${o.lines.map((l) => `<li><span>${l.quantity} × ${esc(l.name)}</span><strong>${money(l.price_cents * l.quantity)}</strong></li>`).join("")}</ul>${o.note ? `<p class="ticket-note">${esc(o.note)}</p>` : ""}${o.cancel_reason ? `<p class="ticket-note">Cancelled: ${esc(o.cancel_reason)}</p>` : ""}<div class="ticket-total"><span>Total</span><strong>${money(o.total_cents)}</strong></div>${staff ? `<div class="ticket-actions">${next ? `<button data-order="${o.id}" data-action="${next[0]}">${next[1]}</button>` : ""}${["RECEIVED", "PREPARING"].includes(o.status) ? `<button class="ghost" data-order="${o.id}" data-action="CANCELLED">Cancel</button>` : ""}</div>` : !o.paid_at && o.status !== "CANCELLED" ? '<p class="small muted">Please settle with your server at the venue.</p>' : ""}</article>`;
+  const pending =
+    o.payment && ["INITIALIZING", "READY", "REVIEW"].includes(o.payment.status);
+  const next =
+    !o.paid_at && !(pending && o.status === "SERVED") && actions[o.status];
+  return `<article class="ticket panel"><div class="ticket-head"><div><h3>${staff ? "Table " + esc(o.table_label) : "Your order"}</h3><small>${new Date(Number(o.created_at)).toLocaleTimeString("en-ZA", { hour: "2-digit", minute: "2-digit" })} · ${esc(o.id.slice(0, 6).toUpperCase())}</small></div><span class="status ${o.paid_at ? "PAID" : o.status}">${o.paid_at ? (o.payment_method === "paystack" ? "Paid online" : "Paid at venue") : statusName(o.status)}</span></div><ul class="ticket-lines">${o.lines.map((l) => `<li><span>${l.quantity} × ${esc(l.name)}</span><strong>${money(l.price_cents * l.quantity)}</strong></li>`).join("")}</ul>${o.note ? `<p class="ticket-note">${esc(o.note)}</p>` : ""}${o.cancel_reason ? `<p class="ticket-note">Cancelled: ${esc(o.cancel_reason)}</p>` : ""}<div class="ticket-total"><span>Total</span><strong>${money(o.total_cents)}</strong></div>${staff ? `<div class="ticket-actions">${next ? `<button data-order="${o.id}" data-action="${next[0]}">${next[1]}</button>` : ""}${["RECEIVED", "PREPARING"].includes(o.status) ? `<button class="ghost" data-order="${o.id}" data-action="CANCELLED">Cancel</button>` : ""}</div>` : !o.paid_at && o.status !== "CANCELLED" && !guestData.payments?.enabled && !o.payment ? '<p class="small muted">Please settle with your server at the venue.</p>' : ""}${paymentControls(o, staff)}</article>`;
 }
 function renderWorkspace() {
   const w = $("#workspace");
@@ -201,6 +289,12 @@ function renderWorkspace() {
       (b) => (b.onclick = () => orderAction(b.dataset.order, b.dataset.action)),
     );
   }
+  if (view === "payments") {
+    const online = data.payments?.enabled,
+      test = data.payments?.mode === "test";
+    w.innerHTML = `<section class="panel empty"><p class="eyebrow">Payments</p><h2>${online ? (test ? "Test checkout connected." : "Ready to accept payments.") : "Connect online payments."}</h2><p>${online ? (test ? "This restaurant is in test mode. No real money is collected; test confirmations do not settle an order." : "Guests can pay served orders through secure Paystack checkout. Payments are routed to your restaurant’s connected account.") : "Your restaurant needs an approved payment account before guests can pay online. Contact Groundwork to connect your settlement account."}</p><p class="small muted">${online ? "Payment status appears on each order. Check an unresolved online payment before collecting money at the venue." : "You can continue taking orders and recording payments collected at the venue."}</p></section>`;
+  }
+  bindPaymentActions(w, true);
   if (view === "menu") {
     w.innerHTML = `<div class="toolbar"><h2>Your menu</h2><button id="addItem">Add item</button></div>${data.menu.length ? `<div class="menu-grid">${data.menu.map((i) => `<article class="menu-card panel ${i.available ? "" : "unavailable"}">${image(i)}<div class="copy"><h3>${esc(i.name)}</h3><p>${esc(i.category)} · ${i.available ? "Available" : "Sold out"}</p><strong class="price">${money(i.price_cents)}</strong></div><button class="ghost" data-edit="${i.id}">Edit</button></article>`).join("")}</div>` : '<div class="empty panel"><h3>A menu that’s yours.</h3><p>Add your dishes, prices and availability. Guests will see only the items you make available.</p></div>'}`;
     $("#addItem").onclick = () => editItem();
@@ -318,7 +412,7 @@ async function loadGuest() {
 }
 function renderGuest() {
   $("#accountActions").innerHTML = `<span>Table ${esc(guestData.table)}</span>`;
-  main.innerHTML = `<section class="guest-heading"><p class="eyebrow">${esc(guestData.venue)} · Table ${esc(guestData.table)}</p><h1>Make yourself<br>at home.</h1><p>Choose what you love. We’ll send your order to the team.<br>Payment is collected at the venue.</p></section><div class="guest-workspace"><section><div class="guest-menu" id="guestMenu"></div></section><aside class="cart panel glass" id="cart" aria-labelledby="cartTitle"><h2 id="cartTitle">Your order.</h2><div id="cartLines"></div><form id="guestOrderForm"><div class="field"><label for="orderNote">Note for the kitchen · optional</label><textarea id="orderNote" maxlength="300" placeholder="Please tell your server about any allergies."></textarea></div><button class="wide" type="submit" id="submitOrder">Send order</button></form><p class="small muted">Your order is sent to this restaurant. Pay your server at the venue.</p></aside></div><a class="cart-jump" href="#cart">View your order</a><section class="order-history" id="orderHistory"></section>`;
+  main.innerHTML = `<section class="guest-heading"><p class="eyebrow">${esc(guestData.venue)} · Table ${esc(guestData.table)}</p><h1>Make yourself<br>at home.</h1><p>Choose what you love. We’ll send your order to the team.<br>${guestData.payments?.enabled ? (guestData.payments.mode === "test" ? "Test checkout is available. No real money is collected." : "Pay securely here once your order is served.") : "Payment is collected at the venue."}</p></section><div class="guest-workspace"><section><div class="guest-menu" id="guestMenu"></div></section><aside class="cart panel glass" id="cart" aria-labelledby="cartTitle"><h2 id="cartTitle">Your order.</h2><div id="cartLines"></div><form id="guestOrderForm"><div class="field"><label for="orderNote">Note for the kitchen · optional</label><textarea id="orderNote" maxlength="300" placeholder="Please tell your server about any allergies."></textarea></div><button class="wide" type="submit" id="submitOrder">Send order</button></form><p class="small muted">Your order is sent to this restaurant. ${guestData.payments?.enabled && guestData.payments.mode === "live" ? "Pay securely from your order once it is served." : "Pay your server at the venue."}</p></aside></div><a class="cart-jump" href="#cart">View your order</a><section class="order-history" id="orderHistory"></section>`;
   renderMenu();
   renderCart();
   renderHistory();
@@ -450,10 +544,23 @@ function renderHistory() {
       guestData.orders.map((o) => orderCard(o, false)).join("") +
       "</div>"
     : "";
+  bindPaymentActions($("#orderHistory"), false);
 }
 try {
-  if (code) await loadGuest();
-  else await loadMerchant();
+  if (code) {
+    await loadGuest();
+    const payment = new URLSearchParams(location.search).get("payment");
+    if (payment) {
+      if (/^[a-f0-9-]{36}$/.test(payment)) await checkPayment(payment, false);
+      else
+        notice("This payment link is invalid. Please ask your server.", true);
+      window.history.replaceState(
+        null,
+        "",
+        "/app?table=" + encodeURIComponent(code),
+      );
+    }
+  } else await loadMerchant();
 } catch (e) {
   if (!code && e.status === 401) {
     auth();

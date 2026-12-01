@@ -304,7 +304,7 @@ export class Product {
       [g.venue_id],
     );
     const orders = await this.db.query(
-      "SELECT id,lines,note,total_cents,status,paid_at,cancel_reason,created_at,version FROM product_orders WHERE guest_hash=$1 AND visit_id=$2 ORDER BY created_at DESC LIMIT 50",
+      "SELECT id,lines,note,total_cents,status,paid_at,payment_method,cancel_reason,created_at,version FROM product_orders WHERE guest_hash=$1 AND visit_id=$2 ORDER BY created_at DESC LIMIT 50",
       [g.token_hash, g.visit_id],
     );
     return {
@@ -442,6 +442,17 @@ export class Product {
         409,
       );
       if (v.action === "PAID") {
+        const pending = await one(
+          q,
+          "SELECT id FROM product_payments WHERE order_id=$1 AND status IN ('INITIALIZING','READY','REVIEW') LIMIT 1",
+          [o.id],
+        );
+        requireThat(
+          !pending,
+          "PAYMENT_PENDING",
+          "An online payment needs confirmation. Check it before collecting another payment.",
+          409,
+        );
         requireThat(
           o.status === "SERVED" && !o.paid_at,
           "NOT_PAYABLE",
@@ -449,7 +460,7 @@ export class Product {
           409,
         );
         await q.query(
-          "UPDATE product_orders SET paid_at=$1,updated_at=$1,version=version+1 WHERE id=$2",
+          "UPDATE product_orders SET paid_at=$1,payment_method='venue',updated_at=$1,version=version+1 WHERE id=$2",
           [Date.now(), o.id],
         );
       } else {

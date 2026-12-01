@@ -5,11 +5,18 @@ import { fileURLToPath } from "node:url";
 import { Product } from "./service.ts";
 import { one } from "../db.ts";
 import { AppError, requireThat, hash } from "../domain.ts";
+import { Payments } from "./payments.ts";
 export function createProductApp(
   product: Product,
-  config: { origin: string; onboardingKey?: string; local?: boolean },
+  config: {
+    origin: string;
+    onboardingKey?: string;
+    local?: boolean;
+    payments?: Payments;
+  },
 ) {
   const app = express();
+  const payments = config.payments || new Payments(product.db, config.origin);
   app.disable("x-powered-by");
   app.use((req, res, next) => {
     res.setHeader("Cache-Control", "no-store");
@@ -28,6 +35,46 @@ export function createProductApp(
       req.url = "/product" + route;
     }
     next();
+  });
+  // Read the original bytes, including Vercel's replayed request stream. Never
+  // reserialize req.body: that changes bytes covered by the provider signature.
+  app.post("/product/payments/webhook", async (req, res) => {
+    const raw = await new Promise<Buffer>((resolve, reject) => {
+      const chunks: Buffer[] = [];
+      let size = 0;
+      req.on("data", (chunk) => {
+        const b = Buffer.from(chunk);
+        size += b.length;
+        if (size <= 65536) chunks.push(b);
+      });
+      req.on("end", () =>
+        size > 65536
+          ? reject(
+              new AppError(
+                413,
+                "BODY_TOO_LARGE",
+                "Payment notification is too large.",
+              ),
+            )
+          : resolve(Buffer.concat(chunks)),
+      );
+      req.on("error", reject);
+      req.on("aborted", () =>
+        reject(
+          new AppError(
+            400,
+            "INCOMPLETE_BODY",
+            "Incomplete payment notification.",
+          ),
+        ),
+      );
+    });
+    res.json(
+      await payments.webhook(raw, {
+        modern: req.get("paystack-signature"),
+        legacy: req.get("x-paystack-signature"),
+      }),
+    );
   });
   app.use(express.json({ limit: "24kb" }));
   app.use("/product", (req, res, next) => {
@@ -77,7 +124,16 @@ export function createProductApp(
   };
   app.get("/product/health", async (_req, res) => {
     await product.db.query("SELECT 1");
-    res.json({ ok: true, ordering: "database", paymentMode: "at-venue" });
+    res.json({
+      ok: true,
+      ordering: "database",
+      paymentMode:
+        payments.mode === "live"
+          ? "online-and-at-venue"
+          : payments.mode === "test"
+            ? "test-and-at-venue"
+            : "at-venue",
+    });
   });
   app.post("/product/auth/register", async (req, res) => {
     await product.limit("register:" + req.ip, 8, 3600000);
@@ -108,9 +164,15 @@ export function createProductApp(
     res.clearCookie("kelzi_owner", { path: "/" });
     res.json({ ok: true });
   });
-  app.get("/product/merchant", async (req, res) =>
-    res.json(await product.dashboard(await owner(req))),
-  );
+  app.get("/product/merchant", async (req, res) => {
+    const u = await owner(req),
+      data = await product.dashboard(u);
+    res.json({
+      ...data,
+      orders: await payments.attach(data.orders),
+      payments: payments.availability(u.venue_id),
+    });
+  });
   app.post("/product/menu", async (req, res) =>
     res.status(201).json(await product.menu(await owner(req), req.body)),
   );
@@ -169,9 +231,30 @@ export function createProductApp(
     );
     res.json({ ok: true });
   });
-  app.get("/product/guest", async (req, res) =>
-    res.json(await product.guestView(await guest(req))),
-  );
+  app.get("/product/guest", async (req, res) => {
+    const g = await guest(req),
+      data = await product.guestView(g);
+    res.json({
+      ...data,
+      orders: await payments.attach(data.orders),
+      payments: payments.availability(g.venue_id),
+    });
+  });
+  app.post("/product/guest/orders/:id/checkout", async (req, res) => {
+    const g = await guest(req);
+    await product.limit("checkout:" + g.token_hash, 10, 60000);
+    res.json(await payments.start(g, String(req.params.id), req.body));
+  });
+  app.post("/product/guest/payments/:id/check", async (req, res) => {
+    const g = await guest(req);
+    await product.limit("payment-check:" + g.token_hash, 20, 60000);
+    res.json(await payments.check(g, String(req.params.id)));
+  });
+  app.post("/product/merchant/payments/:id/check", async (req, res) => {
+    const u = await owner(req);
+    await product.limit("payment-check-owner:" + u.id, 20, 60000);
+    res.json(await payments.checkOwner(u, String(req.params.id)));
+  });
   app.post("/product/guest/orders", async (req, res) => {
     const g = await guest(req);
     await product.limit("order:" + g.token_hash, 30, 60000);

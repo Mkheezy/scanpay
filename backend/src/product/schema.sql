@@ -8,3 +8,13 @@ CREATE TABLE IF NOT EXISTS product_orders (id TEXT PRIMARY KEY, venue_id TEXT NO
 CREATE INDEX IF NOT EXISTS product_orders_queue ON product_orders(venue_id,created_at DESC);
 CREATE TABLE IF NOT EXISTS product_events (id TEXT PRIMARY KEY, venue_id TEXT NOT NULL REFERENCES product_venues(id), order_id TEXT REFERENCES product_orders(id), actor TEXT NOT NULL, action TEXT NOT NULL, created_at BIGINT NOT NULL);
 CREATE TABLE IF NOT EXISTS product_rate_limits (key TEXT PRIMARY KEY, count INTEGER NOT NULL, reset_at BIGINT NOT NULL);
+ALTER TABLE product_orders ADD COLUMN IF NOT EXISTS payment_method TEXT;
+CREATE TABLE IF NOT EXISTS product_payments (
+ id TEXT PRIMARY KEY, order_id TEXT NOT NULL UNIQUE REFERENCES product_orders(id), venue_id TEXT NOT NULL REFERENCES product_venues(id), guest_hash TEXT NOT NULL REFERENCES product_guests(token_hash),
+ reference TEXT UNIQUE NOT NULL, mode TEXT NOT NULL CHECK(mode IN ('test','live')), subaccount TEXT NOT NULL,
+ amount_cents INTEGER NOT NULL CHECK(amount_cents > 0), currency TEXT NOT NULL DEFAULT 'ZAR',
+ status TEXT NOT NULL CHECK(status IN ('INITIALIZING','READY','SUCCEEDED','FAILED','REVIEW')), checkout_url TEXT,
+ init_locked_until BIGINT NOT NULL DEFAULT 0, created_at BIGINT NOT NULL, updated_at BIGINT NOT NULL, confirmed_at BIGINT
+);
+CREATE UNIQUE INDEX IF NOT EXISTS product_payment_open_order ON product_payments(order_id) WHERE status IN ('INITIALIZING','READY','REVIEW');
+CREATE INDEX IF NOT EXISTS product_payment_order ON product_payments(order_id,created_at DESC);

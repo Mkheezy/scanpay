@@ -1,11 +1,12 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
-import { JSDOM, CookieJar } from "jsdom";
+import { JSDOM, CookieJar, VirtualConsole } from "jsdom";
 import { one } from "../src/db.ts";
 import { productTestDatabase } from "./product-db.ts";
 import { Product, migrateProduct } from "../src/product/service.ts";
 import { createProductApp } from "../src/product/app.ts";
+import { Payments, PaystackCheckout } from "../src/product/payments.ts";
 // DOM-level client integration. This does not replace visual browser QA.
 test("restaurant setup and guest lost-response retry use the actual API without duplicate orders", async (t) => {
   const fixture = await productTestDatabase();
@@ -15,10 +16,46 @@ test("restaurant setup and guest lost-response retry use the actual API without 
     await fixture.cleanup();
   });
   await migrateProduct(db);
+  const settlement: Record<string, string> = {};
+  let transaction: any,
+    providerStatus = "pending",
+    checkoutNavigations = 0;
+  const gateway = new PaystackCheckout(
+    "test",
+    "sk_test_client_fixture",
+    "",
+    (async (url: any, options: any) => {
+      if (String(url).endsWith("/initialize")) {
+        transaction = JSON.parse(options.body);
+        return new Response(
+          JSON.stringify({
+            status: true,
+            data: {
+              reference: transaction.reference,
+              authorization_url: "https://checkout.paystack.com/client-fixture",
+            },
+          }),
+        );
+      }
+      return new Response(
+        JSON.stringify({
+          status: true,
+          data: {
+            reference: transaction.reference,
+            amount: Number(transaction.amount),
+            currency: "ZAR",
+            domain: "test",
+            status: providerStatus,
+          },
+        }),
+      );
+    }) as typeof fetch,
+  );
   const product = new Product(db),
     server = createProductApp(product, {
       origin: "http://localhost",
       local: true,
+      payments: new Payments(db, "http://localhost", gateway, settlement),
     }).listen(0, "127.0.0.1");
   await new Promise<void>((r) => server.once("listening", r));
   const origin = "http://127.0.0.1:" + (server.address() as any).port;
@@ -34,10 +71,16 @@ test("restaurant setup and guest lost-response retry use the actual API without 
     windows: JSDOM[] = [];
   let loseResponse = false;
   async function page(query = "") {
+    const virtualConsole = new VirtualConsole();
+    virtualConsole.on("jsdomError", (error) => {
+      if (error.message.includes("navigation")) checkoutNavigations++;
+      else throw error;
+    });
     const dom = new JSDOM(html, {
       url: origin + "/app" + query,
       runScripts: "outside-only",
       cookieJar: jar,
+      virtualConsole,
     });
     windows.push(dom);
     const w = dom.window as any;
@@ -93,6 +136,12 @@ test("restaurant setup and guest lost-response retry use the actual API without 
       password: "private-ui-fixture-only",
     });
     await until(() => !!w.document.querySelector('[data-view="menu"]'));
+    const merchant = await one(
+      db,
+      "SELECT venue_id FROM product_users WHERE email=$1",
+      ["ui@example.test"],
+    );
+    settlement[merchant.venue_id] = "ACCT_clientfixture";
     w.document.querySelector('[data-view="menu"]').click();
     w.document.querySelector("#addItem").click();
     submit(w, "#itemForm", {
@@ -149,6 +198,36 @@ test("restaurant setup and guest lost-response retry use the actual API without 
           ),
       );
     }
+    g = await page(code);
+    g.document.querySelector("[data-checkout]").click();
+    assert.match(
+      g.document.querySelector("#editor").textContent,
+      /No money will be collected/,
+    );
+    submit(g, "#paymentForm", { email: "guest@example.test" });
+    await until(() => checkoutNavigations === 1);
+    const payment = await one(db, "SELECT id FROM product_payments LIMIT 1");
+    g = await page(
+      code + "&payment=" + payment.id + "&reference=untrusted-callback-value",
+    );
+    assert.match(
+      g.document.querySelector("#notice").textContent,
+      /awaiting confirmation/,
+    );
+    assert.equal(
+      (await one(db, "SELECT paid_at FROM product_orders LIMIT 1")).paid_at,
+      null,
+    );
+    providerStatus = "success";
+    g = await page(code + "&payment=" + payment.id);
+    assert.match(
+      g.document.querySelector("#notice").textContent,
+      /Test payment confirmed/,
+    );
+    assert.equal(
+      (await one(db, "SELECT paid_at FROM product_orders LIMIT 1")).paid_at,
+      null,
+    );
     w.document.querySelector('[data-action="PAID"]').click();
     submit(w, "#orderForm", {});
     await until(() =>

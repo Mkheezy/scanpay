@@ -1,4 +1,4 @@
-# Kelzi product — first ordering release
+# Kelzi product — ordering and payment integration
 
 The app uses the clean `/app` address. Legacy `/app.html` and `/app/` links redirect to it while preserving table query parameters. Website sign-in links and newly generated table QR codes use `/app`.
 
@@ -12,7 +12,7 @@ The website explains Kelzi. The existing demo simulates the experience. The new 
 - Guests submit orders from a table's QR link. The server calculates prices and rejects changed or unavailable menu items.
 - An idempotency key survives an uncertain submission in session storage. Retrying retrieves the same order instead of creating another ticket. There is no offline/simulated order fallback.
 - Staff see their venue's queue and move orders through Received → Preparing → Ready → Served. Cancellation requires a reason. Stale edits are rejected.
-- Staff explicitly record money already collected at the venue. This does not charge cards or verify external payment settlement. Live checkout and bill splitting are not part of this first release.
+- Staff explicitly record money already collected at the venue. This does not charge cards or verify external payment settlement. Paystack hosted checkout is implemented for one served order in full, with each restaurant mapped to its own approved settlement subaccount. Online payments remain off until provider setup and testing are complete; see [payment setup and rollout](PAYMENTS.md).
 - A new table visit invalidates previous guest access and is blocked while orders are unresolved or unpaid.
 - Each table has its own guest cookie, and order requests are bound to the table visit. Guest and owner cookies are separate, HttpOnly, SameSite Strict and secure on HTTPS. Passwords use salted scrypt; session tokens are stored as hashes. Orders and prices are tenant scoped. Audit events record order and manual payment actions.
 
@@ -64,6 +64,8 @@ The backend suite covers credentials, session expiry, tenant and guest isolation
 
 ## Before a public commercial launch
 
-This is the first functional ordering release, not a claim of launch readiness. Outstanding work includes visual QA of the actual app (browser tooling was unavailable during implementation), email verification and password recovery, staff invitations and roles, production monitoring/backups/retention, custom menu photos, and payment-provider/POS integration and certification. Live cards, refunds, tips and split-payment collection remain disabled. The prior payment sandbox is separate and must not be represented as production settlement.
+This is the first functional ordering release, not a claim of launch readiness. Outstanding work includes visual QA of the actual app (browser tooling was unavailable during implementation), email verification and password recovery, staff invitations and roles, production monitoring/backups/retention, custom menu photos, Paystack account/subaccount approval and real provider testing, and POS integration. Live card collection, refunds, tips and multi-guest bill splitting remain disabled. The prior payment sandbox is separate and must not be represented as production settlement.
 
 Current validation (30 November 2026): 26 frontend tests and 40 backend/client integration tests pass locally, along with TypeScript checks and the static build. The 11 product API/service tests and the DOM client integration test also pass against hosted Neon PostgreSQL. Both branches' schemas initialize over pooled connections, and the running local app passes its health check using the pooled development connection. Hosted testing caught and fixed PostgreSQL's string timestamp handling in the order-time display. On 1 December 2026, the deployed production API passed health, restaurant registration and sign-in, menu/table creation, guest ordering, concurrent retry deduplication, kitchen stages, at-venue payment recording and guest receipt checks. The temporary QA tenant, orders and sessions were removed afterward. Visual app QA remains outstanding.
+
+Payment integration validation (1 December 2026): 26 frontend tests and 50 backend/client tests pass locally. The 10 new payment tests and the DOM client test also pass against hosted Neon in isolated temporary schemas. TypeScript, the static build and the official Vercel function package check pass. Provider responses are fixtures; no Paystack sandbox transaction or restaurant bank settlement has been verified. Production must remain in the default `off` payment mode until account setup and real provider checks are complete.
